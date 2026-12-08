@@ -99,7 +99,7 @@ jobs:
           # Production: the public name too (owner decision O6: bi.zohelo.com stays behind sign-in).
           if [ "$GITHUB_REF_NAME" = main ]; then hosts+=("bi.zohelo.com"); fi
           for host in "${hosts[@]}"; do
-            out=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "https://$host/api/manifest")
+            out=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "https://$host/api/catalog")
             case "$out" in
               30?\ *cloudflareaccess.com*) echo "::notice title=access $host::redirects to sign-in" ;;
               *) echo "::error title=access $host::not protected: $out"; exit 1 ;;

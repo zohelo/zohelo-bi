@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { validateCatalog, validateKpiLatest, validateManifest, validateTopics } from "./index";
+import { validateCatalog, validateKpiLatest, validateTopics } from "./index";
 
 const fixture = (path: string): Record<string, unknown> =>
   JSON.parse(readFileSync(new URL(`../fixtures/v1/${path}`, import.meta.url), "utf8")) as Record<string, unknown>;
@@ -10,11 +10,6 @@ describe("published fixtures", () => {
     const catalog = validateCatalog(fixture("catalog/catalog.json"));
     expect(catalog.kpis.length).toBeGreaterThan(0);
     expect(catalog.kpis[0]?.unit_key).toBeTypeOf("string");
-  });
-
-  it("validates manifest.json", () => {
-    const manifest = validateManifest(fixture("manifest.json"));
-    expect(manifest.metrics.map((m) => m.kpi_key)).toContain("unemployment_rate");
   });
 
   it("validates kpi/unemployment_rate/latest.json", () => {
@@ -51,14 +46,8 @@ describe("published validators reject", () => {
     expect(() => validateKpiLatest(latest)).toThrow("$.values: expected array, got string");
   });
 
-  it("a manifest without a required property", () => {
-    const manifest = fixture("manifest.json");
-    delete manifest.generated_at;
-    expect(() => validateManifest(manifest)).toThrow("manifest.json: $.generated_at: required property missing");
-  });
-
   it("a non-integer version and a wrong nested type", () => {
-    expect(() => validateManifest({ ...fixture("manifest.json"), version: 1.5 })).toThrow("$.version: expected integer, got number");
+    expect(() => validateCatalog({ ...fixture("catalog/catalog.json"), version: 1.5 })).toThrow("$.version: expected integer, got number");
     const latest = fixture("kpi/unemployment_rate/latest.json");
     const values = latest.values as Record<string, unknown>[];
     if (values[0]) values[0].flags = [1];

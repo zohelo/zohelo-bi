@@ -68,22 +68,6 @@ export type PublishedCatalog = {
   licences: CatalogLicence[];
 };
 
-export type PublishedMetricDimension = { dimension_key: string; column: string };
-
-export type PublishedMetric = {
-  kpi_key: string;
-  table: string;
-  unit_key: string;
-  frequency: string;
-  time_column: string;
-  value_column: string;
-  source_column: string;
-  dimensions: PublishedMetricDimension[];
-  default_filters?: Record<string, unknown>;
-};
-
-export type PublishedManifest = { version: number; generated_at: string; metrics: PublishedMetric[] };
-
 export type KpiLatestValue = {
   source_key: string;
   geography_key: string;
@@ -325,26 +309,6 @@ const catalogSpec = obj({
   licences: arrayOf(obj({ licence_key: str, name: str, url: str, attribution_text: str, commercial_ok: bool })),
 });
 
-const manifestSpec = obj({
-  version: int,
-  generated_at: str,
-  metrics: arrayOf(
-    obj(
-      {
-        kpi_key: str,
-        table: str,
-        unit_key: str,
-        frequency: str,
-        time_column: str,
-        value_column: str,
-        source_column: str,
-        dimensions: arrayOf(obj({ dimension_key: str, column: str })),
-      },
-      { default_filters: { type: "object" } },
-    ),
-  ),
-});
-
 const kpiLatestSpec = obj({
   kpi_key: str,
   unit_key: str,
@@ -425,12 +389,6 @@ function check(file: string, x: unknown, spec: Spec, path: string): void {
 export function validateCatalog(x: unknown): PublishedCatalog {
   check("catalog/catalog.json", x, catalogSpec, "$");
   return x as PublishedCatalog;
-}
-
-/** Validates 06_published/v1/manifest.json; throws Error('<file>: <json path>: <problem>'). */
-export function validateManifest(x: unknown): PublishedManifest {
-  check("manifest.json", x, manifestSpec, "$");
-  return x as PublishedManifest;
 }
 
 /** Validates 06_published/v1/kpi/<kpi_key>/latest.json; throws Error('<file>: <json path>: <problem>'). */

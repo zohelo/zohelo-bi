@@ -1,12 +1,9 @@
 // The query API (Cloudflare Pages Function, same origin as the portal, behind the same Access app).
-// Reads the lakehouse through R2 SQL with the read-only catalog token. Only metrics and columns
-// from the semantic manifest can be queried; filter values are validated and quoted.
+// Reads the published layer over the S3 API with the read-only key pair, and the measure catalogue through R2 SQL
+// with the read-only catalog token. The live metric routes (/api/manifest, /api/metrics/*) were removed with the
+// Gold metrics tables (zohelo-data #3609, O55): KPI data comes from the published files only.
 //
-//   GET /api/manifest                         the loaded manifest: 06_published/v1/manifest.json when published,
-//                                             else the hand-written one (header X-Zohelo-Manifest: published|poc)
 //   GET /api/catalog                          the measure catalogue (gold.dim_measure)
-//   GET /api/metrics/:id/members              distinct values of the metric's filter dimensions
-//   GET /api/metrics/:id/series?col=v1,v2...  the metric's rows, filtered (AND across columns, OR within)
 //   GET /api/published/catalog                06_published/v1/catalog/catalog.json, validated
 //   GET /api/published/kpi/:key/latest        06_published/v1/kpi/<key>/latest.json, validated (404 when not published)
 //   GET /api/published/topics                 06_published/v2/topics.json, validated (404 until topics are switched on)
@@ -20,7 +17,7 @@
 // PUBLISHED_PREFIX (06_published/v1 or 06_published/v2).
 
 import { errorBody } from "../../server/errors";
-import { loadManifest, publishedReader, type PublishedEnv } from "../../server/published";
+import { publishedReader, type PublishedEnv } from "../../server/published";
 import { HttpError, route, type Rows } from "../../server/query";
 
 type Env = PublishedEnv & {
@@ -70,20 +67,11 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
   const segments = context.params.route;
   const path = Array.isArray(segments) ? segments : segments ? [segments] : [];
   try {
-    const loaded = await loadManifest(context.env);
-    const body = await route(
-      path,
-      url.searchParams,
-      (query) => sql(context.env, query),
-      loaded,
-      publishedReader(context.env),
-      publishedReader(context.env, "v2"),
-    );
+    const body = await route(path, (query) => sql(context.env, query), publishedReader(context.env), publishedReader(context.env, "v2"));
     const response = new Response(JSON.stringify(body), {
       headers: {
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": `private, max-age=${CACHE_SECONDS}`,
-        "X-Zohelo-Manifest": loaded.origin,
       },
     });
     context.waitUntil(cache.put(cacheKey, response.clone()));

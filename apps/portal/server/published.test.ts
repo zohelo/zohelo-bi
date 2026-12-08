@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { loadManifest, lookupMetric, publishedReader, type PublishedEnv } from "./published";
+import { publishedReader, type PublishedEnv } from "./published";
 import { HttpError, route } from "./query";
-import manifestFixture from "../../../packages/semantic/fixtures/v1/manifest.json";
 import catalogFixture from "../../../packages/semantic/fixtures/v1/catalog/catalog.json";
 import latestFixture from "../../../packages/semantic/fixtures/v1/kpi/unemployment_rate/latest.json";
 import catalogV2 from "../../../packages/semantic/fixtures/v2/catalog.json";
@@ -9,8 +8,6 @@ import latestV2 from "../../../packages/semantic/fixtures/v2/latest.json";
 import seriesV2 from "../../../packages/semantic/fixtures/v2/kpi/unemployment_lfs/series.json";
 import calendarV2 from "../../../packages/semantic/fixtures/v2/calendar.json";
 import topicsV2 from "../../../packages/semantic/fixtures/v2/topics.json";
-
-const fixture = JSON.stringify(manifestFixture);
 
 const env: PublishedEnv = {
   STORAGE_LAKEHOUSE_BUCKET_NAME: "lakehouse",
@@ -35,57 +32,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("loadManifest", () => {
-  it("serves a valid published manifest, read with a signed GET", async () => {
-    const fetch = stubFetch(200, fixture);
-    const loaded = await loadManifest(env);
-    expect(loaded.origin).toBe("published");
-    const request = fetch.mock.calls[0]?.[0] as Request;
-    expect(request.url).toBe("https://account.r2.cloudflarestorage.com/lakehouse/06_published/v1/manifest.json");
-    expect(request.headers.get("Authorization")).toMatch(/^AWS4-HMAC-SHA256 Credential=test-access-key\//);
-    expect(await route(["manifest"], new URLSearchParams(), noSql, loaded)).toEqual(JSON.parse(fixture));
-  });
-
-  it("falls back to the hand-written manifest on 404", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    stubFetch(404, "<Error><Code>NoSuchKey</Code></Error>");
-    expect((await loadManifest(env)).origin).toBe("poc");
-  });
-
-  it("falls back on invalid JSON", async () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    stubFetch(200, "{not json");
-    expect((await loadManifest(env)).origin).toBe("poc");
-    expect(error).toHaveBeenCalled();
-  });
-
-  it("falls back on a manifest that does not validate", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    stubFetch(200, JSON.stringify({ version: 1, metrics: [] }));
-    expect((await loadManifest(env)).origin).toBe("poc");
-  });
-
-  it("falls back without PUBLISHED_PREFIX and does not fetch", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    const fetch = stubFetch(200, fixture);
-    expect((await loadManifest({ ...env, PUBLISHED_PREFIX: undefined })).origin).toBe("poc");
-    expect(fetch).not.toHaveBeenCalled();
-  });
-});
-
-describe("lookupMetric", () => {
-  it("takes the table from the published manifest and answers only for published kpi_keys", async () => {
-    stubFetch(200, fixture.replace('"gold.metrics_population"', '"gold.metrics_population_v2"'));
-    const loaded = await loadManifest(env);
-    expect(lookupMetric(loaded, "population")?.table).toBe("gold.metrics_population_v2");
-    if (loaded.origin === "published") loaded.manifest.metrics = loaded.manifest.metrics.filter((m) => m.kpi_key !== "fx_rate");
-    expect(lookupMetric(loaded, "fx_rate")).toBeUndefined();
-  });
-});
-
 describe("published files", () => {
-  const params = new URLSearchParams();
-
   async function rejected(promise: Promise<unknown>): Promise<HttpError> {
     const error = await promise.then(
       () => undefined,
@@ -97,7 +44,7 @@ describe("published files", () => {
 
   it("serves catalog.json, read with a signed GET", async () => {
     const fetch = stubFetch(200, JSON.stringify(catalogFixture));
-    expect(await route(["published", "catalog"], params, noSql, undefined, publishedReader(env))).toEqual(catalogFixture);
+    expect(await route(["published", "catalog"], noSql, publishedReader(env))).toEqual(catalogFixture);
     const request = fetch.mock.calls[0]?.[0] as Request;
     expect(request.url).toBe("https://account.r2.cloudflarestorage.com/lakehouse/06_published/v1/catalog/catalog.json");
     expect(request.headers.get("Authorization")).toMatch(/^AWS4-HMAC-SHA256 Credential=test-access-key\//);
@@ -105,7 +52,7 @@ describe("published files", () => {
 
   it("serves a KPI's latest.json", async () => {
     const fetch = stubFetch(200, JSON.stringify(latestFixture));
-    const body = await route(["published", "kpi", "unemployment_rate", "latest"], params, noSql, undefined, publishedReader(env));
+    const body = await route(["published", "kpi", "unemployment_rate", "latest"], noSql, publishedReader(env));
     expect(body).toEqual(latestFixture);
     expect((fetch.mock.calls[0]?.[0] as Request).url).toBe(
       "https://account.r2.cloudflarestorage.com/lakehouse/06_published/v1/kpi/unemployment_rate/latest.json",
@@ -114,14 +61,14 @@ describe("published files", () => {
 
   it("answers 404 when the file is not published", async () => {
     stubFetch(404, "<Error><Code>NoSuchKey</Code></Error>");
-    const error = await rejected(route(["published", "kpi", "fx_rate", "latest"], params, noSql, undefined, publishedReader(env)));
+    const error = await rejected(route(["published", "kpi", "fx_rate", "latest"], noSql, publishedReader(env)));
     expect(error.status).toBe(404);
     expect(error.message).toBe("not published: kpi/fx_rate/latest.json");
   });
 
   it("answers 404 for a key that is not a kpi_key, without fetching", async () => {
     const fetch = stubFetch(200, JSON.stringify(latestFixture));
-    const error = await rejected(route(["published", "kpi", "Bad-Key", "latest"], params, noSql, undefined, publishedReader(env)));
+    const error = await rejected(route(["published", "kpi", "Bad-Key", "latest"], noSql, publishedReader(env)));
     expect(error.status).toBe(404);
     expect(error.message).toBe("unknown kpi: Bad-Key");
     expect(fetch).not.toHaveBeenCalled();
@@ -131,22 +78,23 @@ describe("published files", () => {
     const fetch = stubFetch(200, JSON.stringify(catalogFixture));
     const read = publishedReader({ ...env, PUBLISHED_PREFIX: undefined });
     expect(read).toBeUndefined();
-    const error = await rejected(route(["published", "catalog"], params, noSql, undefined, read));
+    const error = await rejected(route(["published", "catalog"], noSql, read));
     expect(error.status).toBe(404);
     expect(error.message).toBe("published layer not configured");
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("leaves /api/manifest and /api/catalog unchanged", async () => {
+  it("leaves /api/catalog unchanged and no longer serves /api/manifest or /api/metrics", async () => {
     const sql = vi.fn(async () => [{ measure_key: "population" }]);
-    expect(await route(["catalog"], params, sql, undefined, publishedReader(env))).toEqual([{ measure_key: "population" }]);
+    expect(await route(["catalog"], sql, publishedReader(env))).toEqual([{ measure_key: "population" }]);
     expect(sql).toHaveBeenCalledOnce();
-    expect(await route(["manifest"], params, noSql, undefined, publishedReader(env))).toHaveProperty("metrics");
+    for (const path of [["manifest"], ["metrics", "population", "series"], ["metrics", "population", "members"]]) {
+      await expect(route(path, noSql, publishedReader(env))).rejects.toMatchObject({ status: 404 });
+    }
   });
 });
 
 describe("published topics (v2)", () => {
-  const params = new URLSearchParams();
   const period = { window: { from: "2026-11-10", to: "2026-11-10" }, topics: [] };
   const topics = {
     version: 2,
@@ -156,7 +104,7 @@ describe("published topics (v2)", () => {
 
   it("reads topics.json from the v2 prefix beside the v1 one", async () => {
     const fetch = stubFetch(200, JSON.stringify(topics));
-    const body = await route(["published", "topics"], params, noSql, undefined, publishedReader(env), publishedReader(env, "v2"));
+    const body = await route(["published", "topics"], noSql, publishedReader(env), publishedReader(env, "v2"));
     expect(body).toEqual(topics);
     expect((fetch.mock.calls[0]?.[0] as Request).url).toBe(
       "https://account.r2.cloudflarestorage.com/lakehouse/06_published/v2/topics.json",
@@ -165,7 +113,7 @@ describe("published topics (v2)", () => {
 
   it("answers 404 while topics are not switched on (file absent)", async () => {
     stubFetch(404, "<Error><Code>NoSuchKey</Code></Error>");
-    const error = await route(["published", "topics"], params, noSql, undefined, undefined, publishedReader(env, "v2")).then(
+    const error = await route(["published", "topics"], noSql, undefined, publishedReader(env, "v2")).then(
       () => undefined,
       (e: unknown) => e,
     );
@@ -176,21 +124,14 @@ describe("published topics (v2)", () => {
 
   it("refuses a file that breaks the contract", async () => {
     stubFetch(200, JSON.stringify({ ...topics, periods: { day: period } }));
-    await expect(route(["published", "topics"], params, noSql, undefined, undefined, publishedReader(env, "v2"))).rejects.toThrow(
+    await expect(route(["published", "topics"], noSql, undefined, publishedReader(env, "v2"))).rejects.toThrow(
       "topics.json: $.periods.week: required property missing",
     );
   });
 
   it("keeps a prefix that already names v2", async () => {
     const fetch = stubFetch(200, JSON.stringify(topics));
-    await route(
-      ["published", "topics"],
-      params,
-      noSql,
-      undefined,
-      undefined,
-      publishedReader({ ...env, PUBLISHED_PREFIX: "06_published/v2" }, "v2"),
-    );
+    await route(["published", "topics"], noSql, undefined, publishedReader({ ...env, PUBLISHED_PREFIX: "06_published/v2" }, "v2"));
     expect((fetch.mock.calls[0]?.[0] as Request).url).toBe(
       "https://account.r2.cloudflarestorage.com/lakehouse/06_published/v2/topics.json",
     );
@@ -198,8 +139,7 @@ describe("published topics (v2)", () => {
 });
 
 describe("published contract v2", () => {
-  const params = new URLSearchParams();
-  const v2 = (path: string[]) => route(path, params, noSql, undefined, publishedReader(env), publishedReader(env, "v2"));
+  const v2 = (path: string[]) => route(path, noSql, publishedReader(env), publishedReader(env, "v2"));
   const url = (fetch: ReturnType<typeof stubFetch>) => (fetch.mock.calls[0]?.[0] as Request).url;
   const BASE = "https://account.r2.cloudflarestorage.com/lakehouse/06_published";
 
@@ -248,18 +188,9 @@ describe("published contract v2", () => {
 });
 
 describe("internal review copy of topics.json", () => {
-  const params = new URLSearchParams();
-
   it("serves 06_published/v1/review/topics.json at the data portal's path, validated", async () => {
     const fetch = stubFetch(200, JSON.stringify(topicsV2));
-    const body = await route(
-      ["published", "v1", "review", "topics.json"],
-      params,
-      noSql,
-      undefined,
-      publishedReader(env),
-      publishedReader(env, "v2"),
-    );
+    const body = await route(["published", "v1", "review", "topics.json"], noSql, publishedReader(env), publishedReader(env, "v2"));
     expect(body).toEqual(topicsV2);
     expect((fetch.mock.calls[0]?.[0] as Request).url).toBe(
       "https://account.r2.cloudflarestorage.com/lakehouse/06_published/v1/review/topics.json",
@@ -269,7 +200,7 @@ describe("internal review copy of topics.json", () => {
   it("reads the v1 prefix even when PUBLISHED_PREFIX names v2", async () => {
     const fetch = stubFetch(200, JSON.stringify(topicsV2));
     const read = publishedReader({ ...env, PUBLISHED_PREFIX: "06_published/v2" });
-    await route(["published", "v1", "review", "topics.json"], params, noSql, undefined, read);
+    await route(["published", "v1", "review", "topics.json"], noSql, read);
     expect((fetch.mock.calls[0]?.[0] as Request).url).toBe(
       "https://account.r2.cloudflarestorage.com/lakehouse/06_published/v1/review/topics.json",
     );
@@ -277,8 +208,9 @@ describe("internal review copy of topics.json", () => {
 
   it("answers 404 when there is no review copy", async () => {
     stubFetch(404, "<Error><Code>NoSuchKey</Code></Error>");
-    await expect(route(["published", "v1", "review", "topics.json"], params, noSql, undefined, publishedReader(env))).rejects.toMatchObject(
-      { status: 404, message: "not published: review/topics.json" },
-    );
+    await expect(route(["published", "v1", "review", "topics.json"], noSql, publishedReader(env))).rejects.toMatchObject({
+      status: 404,
+      message: "not published: review/topics.json",
+    });
   });
 });
