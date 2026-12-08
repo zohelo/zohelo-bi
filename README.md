@@ -15,7 +15,7 @@ page's footer.
 | Path | What |
 |---|---|
 | `apps/portal` | The portal (React + Vite; pages in `src/tpl`, data providers in `src/data`) and its query API (`functions/api`, Cloudflare Pages Functions over R2 SQL and the published layer). |
-| `packages/semantic` | The semantic manifest (metrics the API may query), the published catalogue contract, the dashboard format v3 and yardsticks validators, xlsx export. |
+| `packages/semantic` | The published-file contracts (v1 and v2 validators), the dashboard format v3 and yardsticks validators, xlsx export. |
 | `packages/visuals` | The chart library (`ZChart`, 48 chart types in four style families); `@zohelo/visuals/samples` holds the documented examples the guide draws. |
 | `packages/stats` | Statistics for the analyses (trend, season, forecast, relationship, convergence). |
 | `packages/design-template` | Design template files for code: tokens, component styles (`zt-*`), logos, docs. Rules: `docs/design-template.md`. |

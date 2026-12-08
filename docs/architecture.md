@@ -21,11 +21,11 @@ zohelo-data (GitHub Actions)                 zohelo-bi (Cloudflare)
   (`kpis[].status`) carries a "wersja robocza" badge. Sample mode (local dev, the UI suite, a hand-run preview)
   shows "Dane przykładowe" in every page's footer.
 - **API** (`apps/portal/functions/api`, `apps/portal/server`): same origin as the portal, so one Access app covers
-  both. Metric series over R2 SQL (only metrics and columns in the semantic manifest; filter values validated and
-  quoted; cached at the edge for an hour) and the published layer (catalogue, latest values) read over the S3 API
-  with a read-only key pair.
-- **Semantic** (`packages/semantic`): the manifest the API checks queries against, the published catalogue
-  contract, the dashboard format v3 and yardsticks validators.
+  both. The published layer (contract v1 and v2 files, validated) read over the S3 API with a read-only key
+  pair, and the measure catalogue (gold.dim_measure) over R2 SQL; cached at the edge for an hour. The live metric
+  routes over the Gold metrics tables were removed with those tables (zohelo-data #3609).
+- **Semantic** (`packages/semantic`): the published-file contracts (v1 and v2), the dashboard format v3 and
+  yardsticks validators.
 - **Visuals** (`packages/visuals`): the chart library (`ZChart`), no portal logic. The guide's samples are a
   separate entry (`@zohelo/visuals/samples`) so pages that draw charts do not carry them.
 - **Dashboards** (`dashboards/domains/*.yaml`, `dashboards/yardsticks.yaml`): parsed to JSON at build time

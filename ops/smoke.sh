@@ -22,17 +22,8 @@ check() {  # title, path, jq expression giving a count
 }
 code=$(curl -s -o /tmp/page.html -w '%{http_code}' http://localhost:8788/explore)
 if [ "$code" = 200 ] && grep -q 'id="root"' /tmp/page.html; then echo "::notice title=smoke page::HTTP 200 (SPA route)"; else echo "::error title=smoke page::HTTP $code"; fail=1; fi
-check "manifest" "/api/manifest" '.metrics | length'
+# The one SQL route; the published-file routes need the read key pair and are exercised by ops/a11y.sh.
 check "catalog" "/api/catalog" 'length'
-for m in population gdp_current_prices unemployment_rate inflation fx_rate; do
-  check "members $m" "/api/metrics/$m/members" '.combinations | length'
-done
-# The series endpoint the live provider calls (apps/portal/src/data/live.ts), for Poland (fx_rate has
-# currencies, not areas).
-for m in population unemployment_rate inflation; do
-  check "series $m" "/api/metrics/$m/series?geography_name=Polska" 'length'
-done
-check "series fx_rate" "/api/metrics/fx_rate/series" 'length'
 printf '%s\n' "${results[@]}" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 summary=$(printf '%s; ' "${results[@]}")
 echo "::notice title=smoke passed (${#results[@]} checks)::${summary//,/}"

@@ -1,8 +1,7 @@
 name: Check
 
-# Every pull request: install from the lockfile, type check, check the dashboards against the
-# semantic manifest, build, and smoke-test the API locally (wrangler pages dev) against the real
-# lakehouse with the catalog read token, then axe-core accessibility on the key pages with that data.
+# Every pull request: install from the lockfile, type check, check the dashboards, build, and smoke-test the API
+# locally (wrangler pages dev) against the real lakehouse with the catalog read token, then axe-core accessibility on the key pages with that data.
 # Nothing is deployed and no Cloudflare setup runs.
 
 on:
@@ -60,7 +59,7 @@ jobs:
         run: bun run check
       - name: Unit tests
         run: bun run test
-      - name: Dashboards match the semantic manifest
+      - name: Dashboards are valid
         run: bun ops/check-dashboards.ts
       - name: Build
         # What production deploys (deploy.yml on main): live data only, never sample data (decision O37), so the
