@@ -22,11 +22,8 @@ check() {  # title, path, jq expression giving a count
 }
 code=$(curl -s -o /tmp/page.html -w '%{http_code}' http://localhost:8788/explore)
 if [ "$code" = 200 ] && grep -q 'id="root"' /tmp/page.html; then echo "::notice title=smoke page::HTTP 200 (SPA route)"; else echo "::error title=smoke page::HTTP $code"; fail=1; fi
+# The one SQL route; the published-file routes need the read key pair and are exercised by ops/a11y.sh.
 check "catalog" "/api/catalog" 'length'
-# What the live provider reads (contract v2, apps/portal/src/api.ts).
-check "v2 catalog" "/api/published/v2/catalog" '.kpis | length'
-check "v2 latest" "/api/published/v2/latest" '.values | length'
-check "v2 calendar" "/api/published/v2/calendar" '.releases | length'
 printf '%s\n' "${results[@]}" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 summary=$(printf '%s; ' "${results[@]}")
 echo "::notice title=smoke passed (${#results[@]} checks)::${summary//,/}"
