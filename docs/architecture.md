@@ -39,5 +39,5 @@ zohelo-data (GitHub Actions)                 zohelo-bi (Cloudflare)
 ## Not yet
 
 - Live data for the template: published contract v2 (breakdowns, EU and voivodeship geographies, release
-  calendar, aggregation per KPI), then the first real slice (roadmap stage B).
+  calendar, aggregation per KPI), then the first real slice.
 - Accounts: favourites, saved views and collections live in the browser (`localStorage`).

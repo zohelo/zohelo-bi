@@ -1,8 +1,8 @@
 # Design brief: the user layer (home, explorer, dashboards landing)
 
 Owner: Radek. Written 2026-11-05 for an agent continuing the design template on branch `template`.
-Read `docs/handover-2026-11-04.md` first (where things are, definition of done, rules). This brief says
-**what to build and how to work with the owner**; the handover says **how the repo works**.
+Read [README.md](../README.md) first (where things are, definition of done). This brief says
+**what to build and how to work with the owner**.
 
 ## 1. The problem in one paragraph
 
@@ -139,10 +139,7 @@ hidden from screen readers (`aria-hidden`).
 5. Explorer v3: drag and drop, chart recommendation, incompatible-field reasons, AI box filling the wells.
 6. Extended chart library (area, stacked area, 100% bar, waterfall, dumbbell, slope, bullet, combo, heat
    calendar, treemap, histogram/box, ranking table) with "use when / avoid when" cards in the guide.
-Update `docs/handover-2026-11-04.md` at the end of every milestone.
 
 ## 8. Definition of done
 
-As in the handover: check, lint, test, prettier, dashboards check, build, UI suite (axe 0, focus ring, no
-sideways scroll at 1440/768/390, chart text ≥ 11px), screenshots looked at in Polish and English, deploy via
-the `deploy.yml` workflow on `template`. Never merge to `main`; never handle secrets.
+The definition of done in [README.md](../README.md#definition-of-done).
