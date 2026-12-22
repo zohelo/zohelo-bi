@@ -39,4 +39,4 @@ Evidence: `dashboards/domains/*.yaml`, `ops/check-dashboards.ts`. Enforced by: c
 - Then lint, format, types, unit tests, dashboard check, build, API smoke test, accessibility and UI checks run
 
 Evidence: `.github/workflows/check.yml`. Enforced by: workflow. The smoke and accessibility steps need the storage
-account, which is switched off on 22 Dec 2026 (`inferred` to fail until it is back).
+account.
