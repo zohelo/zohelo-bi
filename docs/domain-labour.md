@@ -93,5 +93,5 @@ sex on BAEL cards. No source filter (one source per KPI, except unemployment LFS
 1. `ops/template/kpis.py`: 15 new KPIs (reuse `zus_pension_avg`), `education` dimension; polarity in `polarity.ts`.
 2. `python3 ops/template/gen_data.py` → `apps/portal/src/data/dummyCatalog.ts`, prettier.
 3. Hand-write `dashboards/domains/labour.yaml` from §2–§5 (remove the GENERATED STARTER header).
-4. `tests/ui/pages.json`: add the four labour pages. Definition of done as in the handover.
+4. `tests/ui/pages.json`: add the four labour pages. Definition of done: README.md.
 Push size: about 260 KB (catalogue file is regenerated whole), the largest single push so far.

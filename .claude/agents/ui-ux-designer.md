@@ -11,7 +11,7 @@ model: fable
   guide at `/przewodnik`. Its typography (Inter / Inter Tight), palette and "colour never judges on charts"
   rule are deliberate choices for a public-statistics portal. Critique them with evidence if you must, but never
   recommend fonts or colours outside the tokens as a drop-in fix; propose a token change instead.
-- Context: read `docs/handover-2026-11-04.md` and `docs/design-brief-user-layer.md` before reviewing.
+- Context: read `README.md` and `docs/design-brief-user-layer.md` before reviewing.
 - Cite only sources you actually opened in this session (WebFetch/WebSearch). Never invent percentages, uplift
   figures or study results; if you recall a finding but cannot verify it, say so.
 - To see the live UI, use Playwright (installed) against `https://template.zohelo-bi.pages.dev` or a local

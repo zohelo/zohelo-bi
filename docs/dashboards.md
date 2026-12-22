@@ -9,6 +9,9 @@ Formats 1 and 2 (`dashboards/*.yaml`: tiles over the semantic manifest's metrics
 were removed with it on 2026-11-10; the check now rejects any other YAML file directly in `dashboards/`. Their
 addresses (`/d/poland-overview`, `/d/labour-market`, …) redirect to the domain dashboards (`apps/portal/src/tpl/legacy.ts`).
 
+A new domain dashboard starts from research: official guides and example reports first, written down in a document
+(such as `docs/domain-labour.md`), then the YAML by hand.
+
 ## Version 3 (domain dashboards)
 
 One file per catalogue domain: `dashboards/domains/<domain_key>.yaml`, `schema: 3`. The file is the domain

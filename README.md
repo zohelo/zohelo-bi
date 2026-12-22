@@ -23,7 +23,7 @@ page's footer.
 | `tests/ui`, `tests/screen-reader` | Mandatory UI checks (`bun run test:ui`: axe, focus ring, widths, chart text) and real screen-reader runs (NVDA, VoiceOver). |
 | `ops/` | Cloudflare setup (`ensure-platform.ts`), the dashboard check, the API smoke test and the accessibility check used by the workflows; the sample data generator (`template/`). |
 
-More in [docs/architecture.md](docs/architecture.md); the state of the work in [docs/handover-2026-11-04.md](docs/handover-2026-11-04.md).
+More in [docs/architecture.md](docs/architecture.md).
 
 ## Deploying
 
@@ -50,7 +50,18 @@ run `bun ops/check-dashboards.ts`. No code changes are needed.
 
 `bun install`, then `VITE_DATA_MODE=dummy bun run dev` for the portal on sample data. Live mode needs the API:
 `wrangler pages dev` in `apps/portal` with a `.dev.vars` file (see `ops/pages-dev.sh`); without it the pages load
-but show errors. Definition of done for every change: `docs/handover-2026-11-04.md`.
+but show errors.
+
+## Definition of done
+
+For every change: `bun run check && bun run lint && bun run test && bun run format:check && bun ops/check-dashboards.ts`,
+then `cd apps/portal && VITE_DATA_MODE=dummy npx vite build` and the UI suite, `bun run test:ui` (axe 0, focus ring,
+no sideways scroll at 1440/768/390, chart text at least 11px; set `CHROMIUM_PATH` to a local Chromium). For a change
+readers see, look at screenshots in Polish and English before reporting.
+
+Code rules: colours in CSS come from tokens only (no hex values except flag images); an accessible name contains the
+visible text. Secrets are never printed or committed. How work reaches `main` is set in
+[zohelo-data AGENTS.md](https://github.com/zohelo/zohelo-data/blob/main/AGENTS.md).
 
 ## Copyright
 

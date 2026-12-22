@@ -1,4 +1,4 @@
-// Home layout "brief" (proposal of 2026-11-10, docs/roadmap-2026-11-10.md): the home page as a briefing and a set
+// Home layout "brief" (proposal of 2026-11-10): the home page as a briefing and a set
 // of doors, for a business reader who is not an analyst.
 //   1. Polska dziś: the five headline figures with their official yardstick, and how many official criteria are
 //      met (the scorecards of "Polska w skrócie"); the first answer to "what is going on".
