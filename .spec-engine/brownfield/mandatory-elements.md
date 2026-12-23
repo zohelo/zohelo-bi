@@ -12,5 +12,5 @@ The data platform's lists are in zohelo-data `.spec-engine/brownfield/mandatory-
 | Z6 | Production never shows sample data |
 | Z7 | Every change is checked before merge |
 
-Z1 to Z4 are measured in `bi-portal/gaps.md`; Z5 to Z7 are met by the workflows (`bi-portal/requirements.md`).
+Z1 to Z4 are measured in `bi-portal/gaps.md`; Z5 to Z7 are met by the workflows (`bi-portal/requirements/`).
 Z2 counts a module as tested when a test imports it; the chart code is also exercised by the UI check.
