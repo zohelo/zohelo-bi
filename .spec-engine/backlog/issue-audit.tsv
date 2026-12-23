@@ -1,0 +1,27 @@
+repo	number	verdict	merge_target	module	requirement_ids	reason
+zohelo-bi	345	rewrite		published-data	BI-29, BI-28	v1 sync is obsolete since the portal reads contract v2 (#364); the live need is that the v2 schema and fixture copies are behind zohelo-data.
+zohelo-bi	94	keep		checks	BI-217	Not done: reading the rules for main on 23 Dec 2026 returned none.
+zohelo-bi	80	keep		access-and-delivery	BI-24, BI-16	Container; no audit report in docs/, so no high findings are listed yet.
+zohelo-bi	79	keep		access-and-delivery	BI-24	Container; no independent review report exists (questions.md Q4).
+zohelo-bi	70	keep		checks	BI-05, BI-13, BI-217, BI-11	Container; check.yml, deploy triggers and branch cleanup are done, only the ruleset (#94) is missing.
+zohelo-bi	57	keep		dashboards	BI-80	Container; no portfolio dashboard exists in dashboards/; waits for questions.md Q2.
+zohelo-bi	56	keep		shell	BI-40	Container; /portfolio is not in tpl/routes.ts; waits for questions.md Q2.
+zohelo-bi	55	keep		published-data	BI-20	Container; no /api/demo route in server/query.ts; waits for questions.md Q2.
+zohelo-bi	49	keep		access-and-delivery	BI-01	Container; ensure-platform.ts has no bypass; waits for #36 and questions.md Q3.
+zohelo-bi	45	keep		published-data	BI-20	Container; no /api/v1 route in server/query.ts; waits for #36 and questions.md Q3.
+zohelo-bi	44	merge	40	checks	BI-211	Same done-when as #40; one per-source smoke check covers it (ticket smoke-published-sources).
+zohelo-bi	43	merge	40	checks	BI-211	Same done-when as #40; one per-source smoke check covers it (ticket smoke-published-sources).
+zohelo-bi	42	merge	40	checks	BI-211	Same done-when as #40; NBP values held back by the licence gate (zohelo-data O37) stay with zohelo-data.
+zohelo-bi	41	merge	40	checks	BI-211	Same done-when as #40; one per-source smoke check covers it (ticket smoke-published-sources).
+zohelo-bi	40	rewrite		checks	BI-211, BI-210	Catalogue, explorer and dashboard parts are generic in code; only "smoke covers it" is unmet. Make this the one release check for all sources.
+zohelo-bi	39	close		published-data	BI-03, BI-28	Done: the manifest loader was removed (commit fa0a61f, #374); packages/semantic exports types and validators only.
+zohelo-bi	36	keep		access-and-delivery	BI-24, BI-09, BI-01	Container; no audit report yet; report path conflicts with Z3 naming (questions.md Q4).
+zohelo-bi	34	close		published-data	BI-03, BI-27, BI-28	Done or superseded: validators and published routes exist, hand-written list deleted, /api/manifest removed (#374), portal on contract v2 (#364).
+zohelo-bi	33	keep		access-and-delivery	BI-16, BI-14, BI-08, BI-217	Container; pins, triggers, read-only keys and dashboards check are done; ruleset (#94) and dependency audit are open.
+zohelo-bi	28	keep		dashboards	BI-80, BI-02	Container; nothing built, and demo data conflicts with production showing only published data (questions.md Q2).
+zohelo-bi	25	keep		access-and-delivery	BI-01, BI-44, BI-118	Container; PL/EN and saved views exist, /api/v1 and public read do not, /embed was removed; waits for questions.md Q3.
+zohelo-bi	24	keep		access-and-delivery	BI-06, BI-11	Area container.
+zohelo-bi	23	keep		published-data	BI-20	Area container; its API and embed work is under #25.
+zohelo-bi	22	keep		dashboards	BI-04, BI-85	Area container.
+zohelo-bi	21	keep		explorer	BI-98, BI-102	Area container.
+zohelo-bi	20	keep		catalogue	BI-70, BI-73	Area container.
