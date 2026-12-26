@@ -111,3 +111,4 @@ Evidence: issue #94, repository rules for main.
 | `ops/{a11y.sh,a11y.mjs,a11y.config.mjs,a11y-baseline.json}` | BI-213 |
 | `tests/ui/*` | BI-214, BI-215 |
 | `**/*.test.ts, **/*.test.tsx` | BI-207 |
+| `packages/{semantic,stats,visuals}/tsconfig.json, apps/portal/tsconfig.json, apps/portal/functions/tsconfig.json` | BI-207 |

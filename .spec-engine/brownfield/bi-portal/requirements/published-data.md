@@ -131,7 +131,7 @@ Evidence: data/live.ts.
 ## BI-33 No data is empty, failure is an error `observed`
 - Given a KPI missing from the catalogue or a file answering 404
 - When series, latest, calendar or topics are asked
-- Then the answer is empty (no series, no value, no dates, topics hidden); other failures are shown as errors
+- Then the answer is empty (no series, no value, no dates, topics hidden); other failures are shown as errors, except a failed latest-values file: the catalogue then opens without latest values and says nothing
 
 Evidence: data/live.ts, data/topicsReview.ts.
 
