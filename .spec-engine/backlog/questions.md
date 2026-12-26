@@ -36,6 +36,8 @@ Recommendation: B: keep the audit first, as decided on 27 Oct.
 - B: Issues only, no file
 - C: Private security advisories
 
+Decided by the architect, 26 Dec 2026 (the owner can overrule): A. One undated `docs/security-audit.md`: it keeps the one-source rule, and high findings are fixed before it is published.
+
 Blocks: #36, #79.
 Recommendation: A: one source of truth; publish it only after high findings are fixed.
 
@@ -44,6 +46,8 @@ Recommendation: A: one source of truth; publish it only after high findings are 
 - A: Remove them and pick one home design
 - B: Keep them in production
 - C: Show them only in previews and sample mode
+
+Decided by the architect, 26 Dec 2026 (the owner can overrule): C. Preview switches only in previews and sample mode: readers never need them, and designs can still be compared.
 
 Blocks: A ticket to clean the account panel.
 Recommendation: C: you can still compare designs, readers do not see them.
@@ -54,6 +58,8 @@ Recommendation: C: you can still compare designs, readers do not see them.
 - B: Keep it as the future promise
 - C: Replace the panel with "who is signed in" only
 
+Decided by the architect, 26 Dec 2026 (the owner can overrule): A. Remove the sentence until the portal is public: it is not true today.
+
 Blocks: A small text ticket.
 Recommendation: A: it is not true today.
 
@@ -62,6 +68,8 @@ Recommendation: A: it is not true today.
 - A: Remove them and the v1 validators
 - B: Keep them
 - C: Keep them until the public API is decided
+
+Decided by the architect, 26 Dec 2026 (the owner can overrule): A. Remove the unused contract v1 routes and validators: nothing in the portal calls them, and there is less to audit.
 
 Blocks: Scope of the security audit and a cleanup ticket.
 Recommendation: A: less surface to audit.

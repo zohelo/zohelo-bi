@@ -31,7 +31,7 @@ Evidence: explore/FieldList.tsx, Wells.tsx, place.ts, model.ts.
 ## BI-102 Chart kinds and wells `observed`
 - Given the selection
 - When a chart kind is picked
-- Then 37 kinds in standard, IBCS, variance and editorial families name their wells, caps and required fields; a kind that cannot be drawn from the measures is unavailable with the reason, one with empty wells says what it needs; up to 3 are recommended
+- Then 35 kinds in standard, IBCS, variance and editorial families name their wells, caps and required fields; a kind that cannot be drawn from the measures is unavailable with the reason, one with empty wells says what it needs; up to 3 are recommended
 
 Evidence: explore/kinds.ts, layout.ts, Wells.tsx.
 

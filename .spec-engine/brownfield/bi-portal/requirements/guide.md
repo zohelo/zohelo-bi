@@ -102,8 +102,8 @@ Evidence: apps/portal/public/mockups, tests/ui/pages.json.
 
 | Code path | Requirements |
 |---|---|
-| `apps/portal/src/tpl/guide/{Guide,IndexPage}.tsx, sections.ts` | BI-191 |
-| `apps/portal/src/tpl/guide/{parts,live}.tsx, util.ts, tokens.ts, chartKinds.ts, *.css` | BI-191 |
+| `apps/portal/src/tpl/guide/{Guide,IndexPage}.tsx, apps/portal/src/tpl/guide/sections.ts` | BI-191 |
+| `apps/portal/src/tpl/guide/{parts,live}.tsx, apps/portal/src/tpl/guide/{util,tokens,chartKinds}.ts, apps/portal/src/tpl/guide/*.css` | BI-191 |
 | `apps/portal/src/tpl/guide/BrandPage.tsx` | BI-192 |
 | `apps/portal/src/tpl/guide/ColorTypePage.tsx` | BI-193 |
 | `apps/portal/src/tpl/guide/LayoutPage.tsx` | BI-194 |
