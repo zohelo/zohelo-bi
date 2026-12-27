@@ -7277,7 +7277,7 @@
       "ticket_id": "CHECK-025",
       "title": "Speed is measured before a merge",
       "release": 2,
-      "objective": "tests/proof/run/speed.mjs opens home, a dashboard, the explorer, an indicator and the catalogue four times each with 50 Mbit/s and the computing power of an ordinary laptop, and asks for: main content within 2.5 s, reaction to a click within 200 ms, movement at most 0.1; a changed choice in the explorer and a changed filter on a dashboard within 1 s with figures at hand and 3 s without. Three of four openings must meet each value. The first run writes down the values of today; a page that misses one is listed in tests/proof/run/speed.yaml with its value, may not get worse, and gets an issue of its own.",
+      "objective": "tests/proof/run/speed.mjs opens home, a dashboard, the explorer, an indicator and the catalogue four times each with 50 Mbit/s and the computing power of an ordinary laptop, and asks for: main content within 2.5 s, reaction to a click within 200 ms, movement at most 0.1; a changed choice in the explorer and a changed filter on a dashboard within 1 s with figures at hand and 3 s without. Three of four openings must meet each value. A page that misses a value may stand in tests/proof/run/speed.yaml with the value it had; it may not get worse. The file begins empty. For a miss that is not in it the check prints the line to add and ends with code 1. Only the architect adds such a line, and opens an issue for that page.",
       "module": "Checks and delivery",
       "feature": "Checks before a merge",
       "requirements": ["SPD-01", "SPD-02"],
@@ -7308,6 +7308,22 @@
             {
               "input": "changed choice takes 1.6 s",
               "result": "\"explorer: change of a choice 1.6 s of 1 s\", code 1"
+            }
+          ]
+        },
+        {
+          "id": "S-CHECK-025-3",
+          "given": "a page that misses a value and has a line in tests/proof/run/speed.yaml",
+          "when": "the check runs",
+          "then": "it passes when it is not slower than that line, else it is refused",
+          "examples": [
+            {
+              "input": "/explore: change of a choice 1.6 s in the file, 1.5 s measured",
+              "result": "code 0"
+            },
+            {
+              "input": "/explore: change of a choice 1.6 s in the file, 1.8 s measured",
+              "result": "\"explorer: change of a choice 1.8 s of 1.6 s\", code 1"
             }
           ]
         }

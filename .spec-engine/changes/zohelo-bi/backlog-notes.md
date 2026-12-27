@@ -1,6 +1,6 @@
 # Notes of the independent reading
 
-First reading on 27 December 2026 by an AI session that did not write the issues; it read all 246 issues beside the program files. Each note has the answer of the architect. The quoted words are those of the issue at the time of the reading. A second reading by the same session looked at the 79 changed and new issues. The corrections made after its 17 notes were checked by script only. Five issues were added because of the notes: DATA-020, FRAME-014, FRAME-015, GUIDE-012, PERSON-008.
+First reading on 27 December 2026 by an AI session that did not write the issues; it read all 246 issues beside the program files. Each note has the answer of the architect. The quoted words are those of the issue at the time of the reading. A second reading by the same session looked at the 79 changed and new issues. The corrections made after its 17 notes were checked by script only. Five issues were added because of the notes: DATA-020, FRAME-014, FRAME-015, GUIDE-012, PERSON-008. CHECK-025 was changed once more on 27 December 2026, after the readings; only the script has checked that text.
 
 ## First reading
 
