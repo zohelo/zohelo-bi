@@ -28,10 +28,10 @@ jobs:
       LINE_COMMIT: 22dc911fa97a50141438dbc9659edb67fa9db650
       BACKLOG: .spec-engine/changes/zohelo-bi/03_BACKLOG.json
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Import program of the framework
@@ -44,7 +44,7 @@ jobs:
           cd "$line" && npm ci --ignore-scripts --no-audit --no-fund && npm run build
       - name: App token
         id: app
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
           private-key: ${{ secrets.ORG_BOT_PRIVATE_KEY }}
