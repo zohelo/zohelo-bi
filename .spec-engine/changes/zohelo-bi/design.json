@@ -1,0 +1,559 @@
+{
+  "modules": [
+    {
+      "name": "Published data",
+      "paths": [
+        "apps/portal/functions/api",
+        "apps/portal/functions/tsconfig.json",
+        "apps/portal/server/errors.test.ts",
+        "apps/portal/server/errors.ts",
+        "apps/portal/server/parts",
+        "apps/portal/server/published.test.ts",
+        "apps/portal/server/published.ts",
+        "apps/portal/server/query.test.ts",
+        "apps/portal/server/query.ts",
+        "apps/portal/src/api.ts",
+        "apps/portal/src/components",
+        "apps/portal/src/data",
+        "ops/smoke.sh",
+        "ops/template/domain.csv",
+        "ops/template/gen_data.py",
+        "ops/template/kpis.py",
+        "packages/semantic/fixtures",
+        "packages/semantic/package.json",
+        "packages/semantic/schemas",
+        "packages/semantic/src/index.ts",
+        "packages/semantic/src/published.test.ts",
+        "packages/semantic/src/published.ts",
+        "packages/semantic/src/publishedV2.test.ts",
+        "packages/semantic/src/schema.test.ts",
+        "packages/semantic/src/schema.ts",
+        "packages/semantic/tsconfig.json",
+        "tests/proof/data"
+      ],
+      "mayImport": [
+        "Trust in a number",
+        "Charts",
+        "Frame and search",
+        "Look and accessibility",
+        "Access and security",
+        "Checks and delivery"
+      ]
+    },
+    {
+      "name": "Trust in a number",
+      "paths": [
+        "apps/portal/src/tpl/explore/kpiInfo.ts",
+        "apps/portal/src/tpl/format.test.ts",
+        "apps/portal/src/tpl/format.ts",
+        "apps/portal/src/tpl/polarity.test.ts",
+        "apps/portal/src/tpl/polarity.ts",
+        "apps/portal/src/tpl/trust",
+        "apps/portal/src/tpl/ui/KpiCard.tsx",
+        "apps/portal/src/tpl/ui/KpiInfo.tsx",
+        "apps/portal/src/tpl/ui/draft.test.tsx",
+        "tests/proof/trust"
+      ],
+      "mayImport": ["Published data", "Charts", "Frame and search", "Look and accessibility", "Access and security", "Checks and delivery"]
+    },
+    {
+      "name": "Charts",
+      "paths": [
+        "apps/portal/src/tpl/cards",
+        "apps/portal/src/tpl/chartData.ts",
+        "apps/portal/src/tpl/ui/TableView.tsx",
+        "apps/portal/src/tpl/ui/copy.ts",
+        "docs/chart-catalogue-research.md",
+        "docs/chart-catalogue.md",
+        "docs/chart-library-proposal.md",
+        "docs/chart-looks-spec.md",
+        "packages/semantic/src/xlsx.test.ts",
+        "packages/semantic/src/xlsx.ts",
+        "packages/visuals",
+        "tests/proof/charts"
+      ],
+      "mayImport": [
+        "Published data",
+        "Trust in a number",
+        "Frame and search",
+        "Look and accessibility",
+        "Access and security",
+        "Checks and delivery"
+      ]
+    },
+    {
+      "name": "Frame and search",
+      "paths": [
+        "apps/portal/index.html",
+        "apps/portal/src/i18n.test.ts",
+        "apps/portal/src/i18n.ts",
+        "apps/portal/src/lang.test.ts",
+        "apps/portal/src/lang.ts",
+        "apps/portal/src/main.tsx",
+        "apps/portal/src/router.tsx",
+        "apps/portal/src/tpl/TplApp.tsx",
+        "apps/portal/src/tpl/context.tsx",
+        "apps/portal/src/tpl/faults",
+        "apps/portal/src/tpl/legacy.test.ts",
+        "apps/portal/src/tpl/legacy.ts",
+        "apps/portal/src/tpl/pages/NotFound.tsx",
+        "apps/portal/src/tpl/parts",
+        "apps/portal/src/tpl/routes.ts",
+        "apps/portal/src/tpl/shell.css",
+        "apps/portal/src/tpl/shell/AppShell.tsx",
+        "apps/portal/src/tpl/shell/HeaderTools.tsx",
+        "apps/portal/src/tpl/shell/SideSearch.tsx",
+        "apps/portal/src/tpl/shell/css",
+        "apps/portal/src/tpl/shell/search.ts",
+        "apps/portal/src/tpl/ui/SectionNav.test.ts",
+        "apps/portal/src/tpl/ui/SectionNav.tsx",
+        "tests/proof/frame"
+      ],
+      "mayImport": ["Published data", "Trust in a number", "Charts", "Look and accessibility", "Access and security", "Checks and delivery"]
+    },
+    {
+      "name": "Look and accessibility",
+      "paths": [
+        "apps/portal/public/favicon.svg",
+        "apps/portal/public/mockups",
+        "apps/portal/src/tpl/ui/blocks.tsx",
+        "apps/portal/src/tpl/ui/icons.tsx",
+        "apps/portal/src/tpl/ui/look",
+        "docs/design-template.md",
+        "ops/a11y.config.mjs",
+        "ops/a11y.mjs",
+        "packages/design-template",
+        "tests/proof/look",
+        "tests/screen-reader"
+      ],
+      "mayImport": ["Published data", "Trust in a number", "Charts", "Frame and search", "Access and security", "Checks and delivery"]
+    },
+    {
+      "name": "Access and security",
+      "paths": [
+        ".github/SECURITY.md",
+        "apps/portal/functions/_middleware.ts",
+        "apps/portal/public/_headers",
+        "apps/portal/public/_routes.json",
+        "apps/portal/src/tpl/access",
+        "docs/security-review.md",
+        "ops/access",
+        "ops/ensure-platform.ts",
+        "tests/proof/access"
+      ],
+      "mayImport": ["Published data", "Trust in a number", "Charts", "Frame and search", "Look and accessibility", "Checks and delivery"]
+    },
+    {
+      "name": "Checks and delivery",
+      "paths": [
+        ".claude",
+        ".github/backlog",
+        ".github/dependabot.yml",
+        ".github/workflows",
+        ".gitignore",
+        ".prettierignore",
+        ".prettierrc.json",
+        ".spec-engine",
+        "README.md",
+        "apps/portal/package.json",
+        "apps/portal/tsconfig.json",
+        "apps/portal/vite-yaml.ts",
+        "apps/portal/vite.config.ts",
+        "bun.lock",
+        "docs/architecture.md",
+        "docs/decisions.md",
+        "docs/design-brief-user-layer.md",
+        "docs/product-principles.md",
+        "eslint.config.js",
+        "ops/a11y-baseline.json",
+        "ops/a11y.sh",
+        "ops/after-deploy",
+        "ops/check-live-build.sh",
+        "ops/check-pins.sh",
+        "ops/checks/rules",
+        "ops/live-screens.mjs",
+        "ops/live-screens.sh",
+        "ops/pages-dev.sh",
+        "ops/watch",
+        "package.json",
+        "tests/proof/delivery",
+        "tests/proof/files",
+        "tests/proof/pictures",
+        "tests/proof/run",
+        "tests/ui",
+        "tsconfig.base.json",
+        "vitest.config.ts"
+      ],
+      "mayImport": ["Published data", "Trust in a number", "Charts", "Frame and search", "Look and accessibility", "Access and security"]
+    },
+    {
+      "name": "Home and hot topics",
+      "paths": [
+        "apps/portal/src/tpl/home",
+        "apps/portal/src/tpl/pages/Home.tsx",
+        "apps/portal/src/tpl/pages/Topic.tsx",
+        "apps/portal/src/tpl/shell/variants.css",
+        "apps/portal/src/tpl/topics",
+        "apps/portal/src/tpl/variants.ts",
+        "tests/proof/home"
+      ],
+      "mayImport": [
+        "Published data",
+        "Trust in a number",
+        "Charts",
+        "Frame and search",
+        "Look and accessibility",
+        "Access and security",
+        "Checks and delivery",
+        "Dashboards",
+        "Explorer",
+        "Question box",
+        "Collections and saved views",
+        "Personal layer",
+        "Catalogue and indicator page"
+      ]
+    },
+    {
+      "name": "Catalogue and indicator page",
+      "paths": [
+        "apps/portal/src/tpl/catalogue",
+        "apps/portal/src/tpl/indicator",
+        "apps/portal/src/tpl/pages/Catalogue.tsx",
+        "apps/portal/src/tpl/pages/Indicator.tsx",
+        "tests/proof/catalogue"
+      ],
+      "mayImport": [
+        "Published data",
+        "Trust in a number",
+        "Charts",
+        "Frame and search",
+        "Look and accessibility",
+        "Access and security",
+        "Checks and delivery",
+        "Explorer",
+        "Collections and saved views",
+        "Personal layer",
+        "Excel, PowerPoint and pictures"
+      ]
+    },
+    {
+      "name": "Dashboards",
+      "paths": [
+        "apps/portal/src/tpl/dashboard",
+        "apps/portal/src/tpl/pages/Dashboards.tsx",
+        "apps/portal/src/tpl/pages/Domain.tsx",
+        "dashboards",
+        "docs/dashboards.md",
+        "docs/domain-labour.md",
+        "docs/national-dashboard-research.md",
+        "ops/check-dashboards.ts",
+        "ops/daily/coverage.ts",
+        "ops/template/AGENT_BRIEF.md",
+        "ops/template/gen_dashboards.py",
+        "packages/semantic/src/dashboards",
+        "packages/semantic/src/dashboardsV3.test.ts",
+        "packages/semantic/src/dashboardsV3.ts",
+        "packages/semantic/src/yardsticks.test.ts",
+        "packages/semantic/src/yardsticks.ts",
+        "tests/proof/dashboards"
+      ],
+      "mayImport": [
+        "Published data",
+        "Trust in a number",
+        "Charts",
+        "Frame and search",
+        "Look and accessibility",
+        "Access and security",
+        "Checks and delivery",
+        "Explorer",
+        "Personal layer",
+        "Excel, PowerPoint and pictures",
+        "Collections and saved views"
+      ]
+    },
+    {
+      "name": "Explorer",
+      "paths": [
+        "apps/portal/src/tpl/explore/CataloguePanel.tsx",
+        "apps/portal/src/tpl/explore/FieldList.tsx",
+        "apps/portal/src/tpl/explore/Listbox.tsx",
+        "apps/portal/src/tpl/explore/LookBar.tsx",
+        "apps/portal/src/tpl/explore/LookGlyph.tsx",
+        "apps/portal/src/tpl/explore/MatrixTable.tsx",
+        "apps/portal/src/tpl/explore/PopButton.tsx",
+        "apps/portal/src/tpl/explore/Popover.tsx",
+        "apps/portal/src/tpl/explore/Wells.tsx",
+        "apps/portal/src/tpl/explore/actions.ts",
+        "apps/portal/src/tpl/explore/actions.tsx",
+        "apps/portal/src/tpl/explore/catalogueState.test.ts",
+        "apps/portal/src/tpl/explore/catalogueState.ts",
+        "apps/portal/src/tpl/explore/charts.ts",
+        "apps/portal/src/tpl/explore/explore.css",
+        "apps/portal/src/tpl/explore/explore3.css",
+        "apps/portal/src/tpl/explore/exploreState.test.ts",
+        "apps/portal/src/tpl/explore/exploreState.ts",
+        "apps/portal/src/tpl/explore/fetch.ts",
+        "apps/portal/src/tpl/explore/findings.ts",
+        "apps/portal/src/tpl/explore/helpers.test.ts",
+        "apps/portal/src/tpl/explore/hints.yaml",
+        "apps/portal/src/tpl/explore/indicatorInfo.ts",
+        "apps/portal/src/tpl/explore/kinds.ts",
+        "apps/portal/src/tpl/explore/layout.test.ts",
+        "apps/portal/src/tpl/explore/layout.ts",
+        "apps/portal/src/tpl/explore/links.ts",
+        "apps/portal/src/tpl/explore/looks.test.ts",
+        "apps/portal/src/tpl/explore/looks.ts",
+        "apps/portal/src/tpl/explore/model.ts",
+        "apps/portal/src/tpl/explore/page.tsx",
+        "apps/portal/src/tpl/explore/parts",
+        "apps/portal/src/tpl/explore/place.test.ts",
+        "apps/portal/src/tpl/explore/place.ts",
+        "apps/portal/src/tpl/explore/pops.tsx",
+        "apps/portal/src/tpl/explore/questions.ts",
+        "apps/portal/src/tpl/explore/search.test.ts",
+        "apps/portal/src/tpl/explore/search.ts",
+        "apps/portal/src/tpl/explore/sources.test.ts",
+        "apps/portal/src/tpl/explore/sources.ts",
+        "apps/portal/src/tpl/explore/suggest.test.ts",
+        "apps/portal/src/tpl/explore/suggest.ts",
+        "apps/portal/src/tpl/explore/transform.ts",
+        "apps/portal/src/tpl/explore/ui.tsx",
+        "apps/portal/src/tpl/explore/useExploreData.ts",
+        "apps/portal/src/tpl/explore/variants.test.ts",
+        "apps/portal/src/tpl/explore/variants.ts",
+        "apps/portal/src/tpl/explore/view.test.ts",
+        "apps/portal/src/tpl/explore/view.ts",
+        "apps/portal/src/tpl/pages/Explore.tsx",
+        "tests/proof/explorer"
+      ],
+      "mayImport": [
+        "Published data",
+        "Trust in a number",
+        "Charts",
+        "Frame and search",
+        "Look and accessibility",
+        "Access and security",
+        "Checks and delivery",
+        "Question box",
+        "Excel, PowerPoint and pictures",
+        "Collections and saved views"
+      ]
+    },
+    {
+      "name": "Question box",
+      "paths": ["apps/portal/src/tpl/ai", "docs/ai-view-builder.md", "tests/proof/question-box"],
+      "mayImport": [
+        "Published data",
+        "Trust in a number",
+        "Charts",
+        "Frame and search",
+        "Look and accessibility",
+        "Access and security",
+        "Checks and delivery",
+        "Dashboards",
+        "Explorer",
+        "Guide"
+      ]
+    },
+    {
+      "name": "Analyses",
+      "paths": [
+        "apps/portal/src/tpl/analysis",
+        "apps/portal/src/tpl/pages/Analysis.tsx",
+        "docs/analysis-design.md",
+        "packages/stats",
+        "tests/proof/analyses"
+      ],
+      "mayImport": [
+        "Published data",
+        "Trust in a number",
+        "Charts",
+        "Frame and search",
+        "Look and accessibility",
+        "Access and security",
+        "Checks and delivery",
+        "Explorer",
+        "Collections and saved views",
+        "Excel, PowerPoint and pictures"
+      ]
+    },
+    {
+      "name": "Excel, PowerPoint and pictures",
+      "paths": [
+        "apps/portal/src/tpl/explore/csv.test.ts",
+        "apps/portal/src/tpl/explore/csv.ts",
+        "apps/portal/src/tpl/explore/exportView.ts",
+        "apps/portal/src/tpl/office",
+        "apps/portal/src/tpl/ui/export.test.ts",
+        "apps/portal/src/tpl/ui/pptx.ts",
+        "tests/proof/office"
+      ],
+      "mayImport": [
+        "Published data",
+        "Trust in a number",
+        "Charts",
+        "Frame and search",
+        "Look and accessibility",
+        "Access and security",
+        "Checks and delivery",
+        "Explorer"
+      ]
+    },
+    {
+      "name": "Collections and saved views",
+      "paths": [
+        "apps/portal/src/collections.test.ts",
+        "apps/portal/src/collections.ts",
+        "apps/portal/src/savedViews.test.ts",
+        "apps/portal/src/savedViews.ts",
+        "apps/portal/src/tpl/collections",
+        "apps/portal/src/tpl/pages/Collection.tsx",
+        "apps/portal/src/tpl/pages/collection.css",
+        "tests/proof/collections"
+      ],
+      "mayImport": [
+        "Published data",
+        "Trust in a number",
+        "Charts",
+        "Frame and search",
+        "Look and accessibility",
+        "Access and security",
+        "Checks and delivery",
+        "Excel, PowerPoint and pictures",
+        "Explorer",
+        "Dashboards"
+      ]
+    },
+    {
+      "name": "Personal layer",
+      "paths": [
+        "apps/portal/src/tpl/foryou",
+        "apps/portal/src/tpl/pages/ForYou.tsx",
+        "apps/portal/src/tpl/personal.ts",
+        "apps/portal/src/tpl/ui/FavButton.tsx",
+        "apps/portal/src/tpl/usePersonal.ts",
+        "tests/proof/personal"
+      ],
+      "mayImport": [
+        "Published data",
+        "Trust in a number",
+        "Charts",
+        "Frame and search",
+        "Look and accessibility",
+        "Access and security",
+        "Checks and delivery",
+        "Home and hot topics",
+        "Dashboards",
+        "Explorer",
+        "Collections and saved views",
+        "Catalogue and indicator page"
+      ]
+    },
+    {
+      "name": "Guide",
+      "paths": ["apps/portal/src/tpl/guide", "tests/proof/guide"],
+      "mayImport": [
+        "Published data",
+        "Trust in a number",
+        "Charts",
+        "Frame and search",
+        "Look and accessibility",
+        "Access and security",
+        "Checks and delivery"
+      ]
+    },
+    {
+      "name": "Public reading, API and embedding",
+      "paths": ["apps/portal/functions/open", "apps/portal/server/open", "apps/portal/src/tpl/embed", "tests/proof/open"],
+      "mayImport": [
+        "Published data",
+        "Trust in a number",
+        "Charts",
+        "Frame and search",
+        "Look and accessibility",
+        "Access and security",
+        "Checks and delivery",
+        "Excel, PowerPoint and pictures"
+      ]
+    },
+    {
+      "name": "Example company dashboards",
+      "paths": ["ops/checks/public-figures-only.ts"],
+      "mayImport": [
+        "Published data",
+        "Trust in a number",
+        "Charts",
+        "Frame and search",
+        "Look and accessibility",
+        "Access and security",
+        "Checks and delivery"
+      ]
+    }
+  ],
+  "uses": {
+    "table": [],
+    "tool": [
+      "bun",
+      "node",
+      "typescript",
+      "vite",
+      "eslint",
+      "prettier",
+      "vitest",
+      "playwright",
+      "axe-core",
+      "wrangler",
+      "github-actions",
+      "cloudflare-pages",
+      "cloudflare-access",
+      "cloudflare-r2",
+      "cloudflare-analytics-engine",
+      "libreoffice"
+    ],
+    "package": [
+      "react",
+      "react-dom",
+      "@fontsource-variable/inter",
+      "@fontsource-variable/inter-tight",
+      "@zohelo/design-template",
+      "@zohelo/semantic",
+      "@zohelo/stats",
+      "@zohelo/visuals",
+      "aws4fetch",
+      "pptxgenjs",
+      "yaml",
+      "@axe-core/playwright",
+      "playwright",
+      "pixelmatch",
+      "pngjs",
+      "@cloudflare/workers-types",
+      "@types/node",
+      "@types/react",
+      "@types/react-dom",
+      "@vitejs/plugin-react",
+      "@eslint/js",
+      "eslint-plugin-react-hooks",
+      "typescript-eslint"
+    ],
+    "key": [
+      "PLATFORM_DEPLOY_TOKEN",
+      "PORTAL_SIGNIN_ALLOWED_EMAILS",
+      "STORAGE_LAKEHOUSE_READ_ACCESS_KEY",
+      "STORAGE_LAKEHOUSE_READ_SECRET_KEY",
+      "PLATFORM_ACCOUNT_ID",
+      "STORAGE_ENDPOINT_URL",
+      "STORAGE_LAKEHOUSE_BUCKET_NAME",
+      "PORTAL_CHECK_CLIENT_ID",
+      "PORTAL_CHECK_CLIENT_SECRET"
+    ],
+    "format": ["json", "csv", "xlsx", "pptx", "png", "svg", "html", "css", "yaml", "markdown"]
+  },
+  "storedData": [],
+  "generated": [
+    "bun.lock",
+    "tests/proof/pictures",
+    "packages/semantic/fixtures/v2/catalog.json",
+    "packages/semantic/fixtures/v2/status.json",
+    "packages/visuals/src/maps/borders"
+  ]
+}
