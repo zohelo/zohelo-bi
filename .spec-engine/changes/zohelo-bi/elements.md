@@ -1,0 +1,77 @@
+# Standard elements of zohelo-bi
+
+Each element that a product of this type must have ([lists](https://github.com/rutkala/spec-engine-template/tree/main/elements), sets core and bi) and the requirement that brings it. What the product goes without has its reason.
+
+- CORE-01 | ACC-01
+- CORE-02 | ACC-09
+- CORE-03 | SEC-01, ACC-03
+- CORE-04 | DAT-01, ACC-03, OFF-02
+- CORE-05 | ACC-11
+- CORE-06 | ACC-03, ACC-05
+- CORE-07 | DAT-07, ACC-02
+- CORE-08 | ACC-12
+- CORE-09 | RUN-01, ACC-06
+- CORE-10 | ACC-08
+- CORE-11 | ACC-10
+- CORE-12 | GUI-01, ACC-05
+- CORE-13 | PRS-03, PRS-01
+- CORE-14 | ACC-05, COL-05
+- CORE-15 | does not apply | nothing about a reader is kept on a server (PRS-03); to be asked again if accounts ever come
+- CORE-16 | LOO-03, LOO-04, LOO-05
+- CORE-17 | FRA-07, FRA-08, USE-03
+- CORE-18 | GUI-01, GUI-03
+- CORE-19 | REL-02, FRA-08
+- CORE-20 | SPD-01, SPD-02, REL-01
+- CORE-21 | DEL-07
+- CORE-22 | does not apply | the portal stores nothing that cannot be made again; collections live with the reader, who saves them as a file (COL-05)
+- CORE-23 | DEL-06
+- CORE-24 | DEL-01
+- CORE-25 | DEL-09
+- CORE-26 | does not apply | the portal runs on free hosting (section 3.6 of the specification)
+- CORE-27 | RUN-02, RUN-03
+- BI-01 | DAT-01, FLX-01, MNT-01
+- BI-02 | from zohelo-data | OPS-01 | DEL-07
+- BI-03 | from zohelo-data | CLE-01 | DAT-01
+- BI-04 | from zohelo-data | KPI-01 | DAT-01
+- BI-05 | EXP-02, TRU-07
+- BI-06 | TRU-03, DAT-05
+- BI-07 | EXP-01
+- BI-08 | DAS-05
+- BI-09 | CHA-10
+- BI-10 | DAS-09
+- BI-11 | EXP-09
+- BI-12 | EXP-10
+- BI-13 | not needed | the owner has it in zohelo-data (POR-04); a reader of the portal is not an analyst
+- BI-14 | ASK-01, ASK-02, ASK-03
+- BI-15 | CHA-01
+- BI-16 | CHA-01, CHA-05, CHA-08
+- BI-17 | DAS-06, TRU-09
+- BI-18 | COL-01, COL-02, COL-07
+- BI-19 | DAS-03, COL-01
+- BI-20 | LOO-01
+- BI-21 | USE-02, CHA-02, EXP-06
+- BI-22 | ANA-01, EXP-08
+- BI-23 | DAS-06
+- BI-24 | DAS-07, HOM-05
+- BI-25 | OFF-01
+- BI-26 | OFF-04, OFF-05
+- BI-27 | not needed | no messages by mail (PRS-03): the portal keeps no address of a reader
+- BI-28 | PRS-04
+- BI-29 | FRA-06
+- BI-30 | OPN-03
+- BI-31 | OPN-02
+- BI-32 | COL-01, DAS-08, CAT-01
+- BI-33 | FRA-04, PRS-01
+- BI-34 | not needed | few readers, no accounts
+- BI-35 | COL-01
+- BI-36 | ACC-01, DEL-02
+- BI-37 | not needed | all figures are public, everybody who may sign in sees the same
+- BI-38 | ACC-01
+- BI-39 | not needed | no statistics of visits for now, decided in the specification: few readers
+- BI-40 | TRU-05
+- BI-41 | CAT-03, CAT-04
+- BI-42 | CAT-07
+- BI-43 | DAS-01, DEL-02
+- BI-44 | DAT-07, DEL-03, ACC-01
+- BI-45 | FRA-05
+- BI-46 | DAT-05, SPD-02

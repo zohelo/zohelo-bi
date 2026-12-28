@@ -1,6 +1,7 @@
 {
   "change_id": "zohelo-bi",
   "kind": "existing",
+  "sets": ["bi"],
   "steps": {
     "input": {
       "seal": "ac5e5b9735708c4e06ea697a4ea4fb86dc6304498883fc64d4eeb6ec47d49be6"
@@ -15,27 +16,11 @@
       "seal": "c05143207a968022849db35a11df5f57343fba1c03dac196ef32bc59a9cedc04"
     },
     "specification": {
-      "seal": "72959266da74b1094e10c6bbf683fc74f24687bfbe6570d3534f1bd0ff1220f9",
+      "seal": "8382893cb414463469f508b1fa9e9a600be5e9a75db13234420923521213ff05",
       "approval": {
-        "words": "Approve, start the design",
-        "link": "https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuQd8gX1mDLCGSnarC5nHb57",
-        "date": "2026-12-27"
-      }
-    },
-    "design": {
-      "seal": "8bc073c939a111b303bc1a9bb3ceb369c59246a6a0ba4832d9eb673e1678964e",
-      "approval": {
-        "words": "Approve, write the backlog",
-        "link": "https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuQd8gX1mDLCGSnarC5nHb57",
-        "date": "2026-12-27"
-      }
-    },
-    "backlog": {
-      "seal": "08192936adeb4d0951b00d97d7323eb8de87ec09f50aaccbc543be3d868da117",
-      "approval": {
-        "words": "Approve these eight",
-        "link": "https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuQd8gX1mDLCGSnarC5nHb57",
-        "date": "2026-12-27"
+        "words": "Add as proposed",
+        "link": "https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB",
+        "date": "2026-12-28"
       }
     }
   }
