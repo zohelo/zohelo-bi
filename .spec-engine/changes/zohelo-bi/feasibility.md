@@ -1,0 +1,100 @@
+# Feasibility: zohelo-bi
+
+Part of step 6 of the design order. For each feature of the [specification](01_SRS.md) the way it is made: **build** it here, **reuse** it from another product of ours, or **take** a part of others. No way removes a requirement: what is reused or taken is still connected and tested by an issue. "Exists" means that it was built or taken before this study. Licences of packages are those written in the packages themselves; prices were read on 28 December 2026.
+
+- Published data: One address for all figures | build | exists; the entry knows our own published form, no ready part does
+- Published data: The published form, kept equal | reuse zohelo-data | the form is written there; a script here only compares the copy with it
+- Published data: The right series | build | a few lines in the entry that exists
+- Published data: The last good content | build | the browser's own cache is enough (ADR-3), no package needed
+- Published data: No made-up figures | build | exists
+- Published data: Large selections | build | a limit in the program that exists
+- Published data: Counties and communes | reuse zohelo-data | the areas and their figures come in the published files; here they are only found and shown
+- Published data: Every source, checked | build | a short script over our own files
+- Trust in a number: Facts beside every figure | reuse zohelo-data | definition, source and licence come in the published files; the words around them are built here
+- Trust in a number: Date of the data | reuse zohelo-data | the dates come in the published files
+- Trust in a number: Draft mark | reuse zohelo-data | the state of a figure is decided there; here it is shown
+- Trust in a number: Nothing mixed in silence | build | the rules are ours (ADR-5); no library decides what may be compared
+- Trust in a number: Numbers in the reader's language | build | exists, on the number and date functions of the browser
+- Trust in a number: What is not published | build | our own rule
+- Charts: One library of charts | build | exists with 48 types, tables and keyboard; another library would lose them (ADR-20)
+- Charts: Readable everywhere | build | part of the own library
+- Charts: No wrong charts | build | part of the own library
+- Charts: Maps | take Borders of the state register (PRG) | the borders of counties are public and official; the drawing is built | terms to be read before use (ADR-14) | none | https://www.geoportal.gov.pl
+- Charts: One level down | build | part of the own library
+- Frame and search: Frame of every page | build | exists
+- Frame and search: One box | build | exists; some hundred entries need no search service
+- Frame and search: Two languages | build | exists
+- Frame and search: Every view is an address | build | exists
+- Frame and search: Waiting and faults | build | small parts of the page
+- Look and accessibility: One look | build | exists: the own template, with the Inter letters named in the list of ACC-12
+- Look and accessibility: Usable by everybody | take axe-core | the usual rules for a check by script, in use today | MPL-2.0 | none | https://www.npmjs.com/package/axe-core
+- Look and accessibility: Every usual browser | take Playwright | drives Chromium, Firefox and WebKit, in use today | Apache-2.0 | none | https://www.npmjs.com/package/playwright
+- Access and security: Sign-in | take Cloudflare Access | an own sign-in would mean keeping secrets; in use today, with its record and its way to end sessions | service, terms of Cloudflare | none up to 50 users on the free plan | https://www.cloudflare.com/plans/zero-trust-services/
+- Access and security: Reading only | build | exists
+- Access and security: Rules for the browser | build | a file of headers that Cloudflare Pages sends
+- Access and security: Safe parts of others | take bun audit | it asks the public list of faults and comes with the tool in use; the list of licences is a short script of our own | MIT | none | https://bun.com/docs/pm/cli/audit
+- Access and security: Security review | build | the review is work of a person or another AI; the lists of OWASP are only read
+- ACC-08 | take GitHub private vulnerability reporting | a private way to report that needs no address of the owner; it has to be switched on in the settings | service, terms of GitHub | none for public repositories | https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository
+- Checks and delivery: Checks before a merge | take GitHub Actions | in use today; the checks themselves are ours | service, terms of GitHub | none for public repositories | https://docs.github.com/en/billing/concepts/product-billing/github-actions
+- Checks and delivery: Deploy and undo | take Cloudflare Pages | keeps the versions before and can put one back; in use today | service, terms of Cloudflare | none on the free plan, up to its limits | https://developers.cloudflare.com/pages/platform/limits/
+- DEL-09 | build | the steps are about this portal; nobody else has written them
+- Checks and delivery: Watch over the running portal | build | a short script on GitHub Actions; a paid service for watching would need a way through the sign-in
+- Checks and delivery: Tidy repository | build | short scripts of our own
+- Home and hot topics: One home page | build | exists
+- Home and hot topics: Hot topics | reuse zohelo-data | topics and their signals come in the published files
+- Home and hot topics: New and coming figures | reuse zohelo-data | the calendar comes in the published files
+- Home and hot topics: For you | build | exists
+- Catalogue and indicator page: Find an indicator | build | exists
+- Catalogue and indicator page: Everything about an indicator | build | exists; facts and register numbers come from the published files
+- Catalogue and indicator page: Sources side by side | build | exists
+- Catalogue and indicator page: Actions beside an indicator | build | exists
+- Dashboards: Written in readable files | build | exists; the format is ours
+- Dashboards: A subject answers its question | build | rules in the files of the dashboards (ADR-8)
+- Dashboards: Filters | build | exists; the click on a mark uses the menu of the own charts
+- Dashboards: Judged by official thresholds | build | exists; the thresholds come from their official publishers and are named
+- Dashboards: All subjects at a glance | build | exists
+- Explorer: Build a view | build | exists; a ready BI tool would bring its own look, sign-in and rules
+- Explorer: Chart first | build | a new order of what exists
+- Explorer: Breakdowns that can be found | build | a new order of what exists
+- Explorer: Forecast in a view | build | the method exists in our package for statistics
+- Question box: A question becomes a view | build | exists; written rules, no AI model (owner, 26 Dec 2026)
+- Question box: Rules that get better | build | a list of questions and a check
+- Analyses: Question, answer, method | build | exists; textbook methods (ADR-12)
+- Analyses: More questions | build | textbook methods (ADR-13), each can be checked by hand
+- Analyses: Take an analysis along | build | uses collections and the way into PowerPoint
+- Excel, PowerPoint and pictures: Into Excel | build | the own small writer of workbooks exists
+- Excel, PowerPoint and pictures: Into PowerPoint | take pptxgenjs | writes charts that can be edited in PowerPoint, in use today | MIT | none | https://www.npmjs.com/package/pptxgenjs
+- Excel, PowerPoint and pictures: A whole dashboard at once | build | puts together what the two ways above make
+- Excel, PowerPoint and pictures: Proven in Office | take LibreOffice | a second program that opens both kinds of file without a person | MPL-2.0 | none | https://www.libreoffice.org/about-us/licenses/
+- Collections and saved views: Keep and arrange | build | exists
+- Collections and saved views: Board and slides | build | exists
+- Collections and saved views: Nothing lost | build | functions of the browser
+- Collections and saved views: Send a collection | build | the browser can compress text itself (ADR-15)
+- Collections and saved views: Own dashboard | build | uses the filters of the dashboards
+- Personal layer: Remembered in this browser | build | exists
+- Personal layer: Changed since the last visit | build | compares what the browser keeps with the published files
+- Personal layer: No accounts for now | build | nothing to make; the rule stands
+- Guide: Guide for readers | build | our own texts
+- Guide: Guide for the maker | build | exists
+- Guide: Help where it is needed | build | a small part of the page
+- Guide: Tried by people | build | a plan; people are found by the owner
+- Public reading, API and embedding: Closed until reviewed | build | exists as a rule
+- Public reading, API and embedding: An address for other programs | build | a few addresses in the server part that exists
+- Public reading, API and embedding: Charts on other sites | build | the own chart on a page without a frame
+- Example company dashboards: Kept out | build | a check of our own
+- USE-01 | build | proven by the trial with five people (GUI-04)
+- USE-02 | build | proven by the pages in three kinds of browser (LOO-06)
+- USE-03 | build | our own words
+- USE-04 | build | our own words
+- SPD-01 | build | measured by a script in the check
+- SPD-02 | build | measured by a script in the check
+- SPD-03 | build | measured by a script in the check
+- COM-01 | build | proven with LibreOffice and by one opening by a person
+- REL-01 | build | counted by the hourly watch
+- REL-02 | build | fences around the cards
+- SEC-01 | build | a script that asks every address
+- MNT-01 | build | a rule and a check of our own
+- FLX-01 | build | exists
+- RUN-01 | take Dependabot | proposes new versions once a week, in use today | service, terms of GitHub | none | https://docs.github.com/en/code-security/dependabot
+- RUN-02 | build | words on the pages that exist
+- RUN-03 | build | follows from the file of a reader (COL-05)
