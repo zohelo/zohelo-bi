@@ -81,6 +81,7 @@ Nothing is dropped, only ordered. Inside every release the core comes first. The
 | 3. Take away | whole dashboards to PowerPoint and Excel, collections that can be kept and sent | Excel, PowerPoint and pictures, Collections |
 | 4. Understand | more analyses, one level down by a click, counties | Analyses, Charts, Explorer |
 | 5. Open | security review; then, after a new yes of the owner on the day, reading without sign-in, an address for programs and charts on other sites | Access and security, Public reading |
+| 6. Complete | what the comparison with the standard elements of a BI portal showed to be missing ([elements.md](elements.md)); it does not wait for release 5 | Access and security, Checks and delivery, Dashboards, Explorer, Personal layer, Catalogue |
 
 ### 1.9 Definitions
 
@@ -354,6 +355,12 @@ Nothing is dropped, only ordered. Inside every release the core comes first. The
 - ACC-02 The account panel says only what is true today: who is signed in and how to leave. Switches for previews are not in production.
   Status: change
   Source: existing BI-49, existing .spec-engine/backlog/questions.md
+- ACC-09 An account that is taken off the list of allowed accounts loses access with the deploy that takes it off: its open sessions end at once. No session lasts longer than 24 hours.
+  Status: change
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, existing ops/ensure-platform.ts, proposal
+- ACC-10 Sign-ins and refused attempts are recorded where the sign-in happens. Once a day a script counts them; more than 10 refused attempts in a day open an alert. The alert holds numbers, never an account or an address.
+  Status: new
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
 
 ##### Feature: Reading only
 
@@ -369,12 +376,18 @@ Nothing is dropped, only ordered. Inside every release the core comes first. The
 - ACC-05 Nothing secret is kept in the browser. What is kept there for the reader is listed in the guide, can be deleted there with one button, and holds no name or address.
   Status: change
   Source: R-62, R-67, R-68, existing BI-50, proposal
+- ACC-11 Every connection to the portal is encrypted. An address asked without encryption leads to the encrypted one before anything is sent.
+  Status: built
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, existing ops/ensure-platform.ts
 
 ##### Feature: Safe parts of others
 
 - ACC-06 A pull request that brings a package with a known high or critical fault is refused. A new fault in a package already in use opens an alert within a day.
   Status: change
   Source: R-63, issue #33, existing BI-14, existing BI-16
+- ACC-12 One list names every library, font, picture and map border of others that reaches the reader, with its version and licence. A script makes it, and the check refuses a part whose licence is unknown or not allowed. The guide links to it.
+  Status: new
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
 
 ##### Feature: Security review
 
@@ -410,6 +423,9 @@ Nothing is dropped, only ordered. Inside every release the core comes first. The
 - DEL-06 After each deploy a script opens the main pages behind the sign-in and finds figures on them. When it fails, the version before is put back by script within 10 minutes and an alert is opened.
   Status: new
   Source: R-69, R-70, R-73, proposal
+- DEL-09 Written steps exist for running and repairing the portal: deploy and undo by hand, figures that cannot be read, a sign-in that fails, a changed key, an account added or taken off. Each step says where to look, what to do and how to see that it worked. Every alert links to its step.
+  Status: new
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
 
 ##### Feature: Watch over the running portal
 
@@ -477,6 +493,9 @@ Nothing is dropped, only ordered. Inside every release the core comes first. The
 - CAT-04 Method, licence and a citation to copy stand on the page of the indicator.
   Status: built
   Source: R-88, R-92, R-93, R-9, existing BI-77
+- CAT-07 The page of an indicator shows the way of its figure: the publisher's source with its number in the register, when the figure was last renewed, the published file, and the dashboards and hot topics of the portal that use it.
+  Status: new
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
 
 ##### Feature: Sources side by side
 
@@ -515,6 +534,9 @@ Nothing is dropped, only ordered. Inside every release the core comes first. The
 - DAS-05 Filters stand in the address, stay when the reader goes to the next page, and a card says which filter it does not follow.
   Status: built
   Source: R-96, existing BI-86, existing BI-88
+- DAS-09 A click, touch or Enter on a mark of a card offers to show its area or period in all cards of the page. This is a filter like the others (DAS-05): it stands in the address, is named above the cards and goes with one press.
+  Status: new
+  Source: R-96, owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
 
 ##### Feature: Judged by official thresholds
 
@@ -547,6 +569,12 @@ Nothing is dropped, only ordered. Inside every release the core comes first. The
 - EXP-04 Steps can be undone and redone; "clear" brings back the start.
   Status: built
   Source: R-105, existing BI-113, existing BI-98
+- EXP-09 A view can be laid out as a table with fields in rows and columns, and the reader can exchange them.
+  Status: built
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, existing apps/portal/src/tpl/explore/MatrixTable.tsx
+- EXP-10 From two chosen figures the reader can have a new one calculated: the ratio, the difference, or the value per person. The result carries the words "calculated here" and how it was made, everywhere and in every export. Without a value, or with a divisor of zero, it stays empty. There are no free formulas.
+  Status: new
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
 
 ##### Feature: Chart first
 
@@ -716,6 +744,9 @@ Nothing is dropped, only ordered. Inside every release the core comes first. The
 - PRS-02 A returning reader sees which of their favourites have new figures since the last visit, with old and new value.
   Status: new
   Source: R-155, R-156, R-157, R-159, proposal
+- PRS-04 A reader can set a limit for a favourite, above or below a value. When its newest figure has passed the limit, it is marked at the next visit with value, period and limit. The limit is kept in the browser; nothing is sent by mail.
+  Status: new
+  Source: R-159, owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
 
 ##### Feature: No accounts for now
 
@@ -805,7 +836,7 @@ Measured by a script on the main pages with an ordinary laptop and a line of 50 
 
 ### 3.5 Logical database requirements
 The portal has no database. It reads: list of indicators, series, latest values, calendar, topics. In the reader's browser it keeps: language, state of the menu, favourites, visits,
-saved views, collections, choice of topics. The numbers of each are limited and stated (PRS-01, COL-03).
+saved views, collections, choice of topics, limits for favourites. The numbers of each are limited and stated (PRS-01, COL-03).
 
 ### 3.6 Design constraints
 - The look is that of the approved template, `docs/design-template.md`.
@@ -908,9 +939,14 @@ Small tests of single functions are not asked for (owner, 26 Dec 2026); those th
 | Dark look | not asked for | nobody asked, and light serves most readers better (R-47) |
 | Statistics of visits | none for now | there are few readers, and nothing would be decided by them; a way without personal data exists (R-72) |
 | Result of the security review | one undated text in `docs/`, published after the repairs | one place per fact, and no open weakness in public |
+| Own calculations | three fixed ones: ratio, difference, per person (EXP-10) | they answer most questions of a business reader; free formulas need a language to learn and make figures nobody can check |
+| Limits a reader sets | a mark at the next visit (PRS-04), no mail | mail needs an address on a server, see accounts |
+| Record of sign-ins | stays at the sign-in service; only daily numbers leave it (ACC-10) | the record holds accounts, and the repository is public |
 | Remaining generated dashboards | made by hand only once half of their figures exist (DAS-04) | more charts than figures was the main fault of November |
 
 ### Not checked
+- How long the sign-in service keeps its record depends on its plan: 24 hours on the free one (its documentation, read 28 December 2026). The plan in use was not looked up; a count once a day fits both.
+- Whether that record also holds attempts of addresses that are not on the list and therefore get no code. The issue for ACC-10 starts with this.
 - The clauses of the ISO standards were not read; only their section names are used.
 - Today's speeds were not measured; the numbers in 3.4 are targets.
 - Whether Polish law asks for consent to keep favourites in the browser; to be settled before the portal is opened.
