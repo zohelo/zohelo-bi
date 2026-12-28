@@ -135,9 +135,11 @@
         "apps/portal/functions/_middleware.ts",
         "apps/portal/public/_headers",
         "apps/portal/public/_routes.json",
+        "apps/portal/public/licences.txt",
         "apps/portal/src/tpl/access",
         "docs/security-review.md",
         "ops/access",
+        "ops/daily/sign-ins.ts",
         "ops/ensure-platform.ts",
         "tests/proof/access"
       ],
@@ -164,6 +166,7 @@
         "docs/decisions.md",
         "docs/design-brief-user-layer.md",
         "docs/product-principles.md",
+        "docs/runbook.md",
         "eslint.config.js",
         "ops/a11y-baseline.json",
         "ops/a11y.sh",
@@ -233,7 +236,8 @@
         "Explorer",
         "Collections and saved views",
         "Personal layer",
-        "Excel, PowerPoint and pictures"
+        "Excel, PowerPoint and pictures",
+        "Dashboards"
       ]
     },
     {
@@ -551,6 +555,7 @@
   "storedData": [],
   "generated": [
     "bun.lock",
+    "apps/portal/public/licences.txt",
     "tests/proof/pictures",
     "packages/semantic/fixtures/v2/catalog.json",
     "packages/semantic/fixtures/v2/status.json",

@@ -9,13 +9,13 @@ diagrams those of C4. What a script can check is in [design.json](design.json): 
 2. **A key for our own checks is needed.** The checks after a deploy and every hour have to pass the sign-in. The owner makes that key once (section 7). Until then DEL-06, DEL-07 and the daily part of SEC-01 cannot run.
 3. **"Revised" and counties depend on the published files.** Today's form has no field for the date of a change and no area below voivodeship. The portal shows both as soon as the files have them (ADR-6).
 4. **24 imports in 8 files cross the borders between parts** (5.4). They do no harm today; the first issue that touches such a file repairs it.
-5. **What was not tried:** undoing a deploy by script, the season method on our own series, borders of counties in a size a phone can load. The first issue of each proves it.
+5. **What was not tried:** ending the open sessions of the sign-in by script and reading its record (ADR-21), undoing a deploy by script, the season method on our own series, borders of counties in a size a phone can load. The first issue of each proves it.
 6. **Not drawn:** the catalogue (only its first column and head change), the page of a hot topic, the list of all dashboards. They stay as they are.
 
 ## 1. Introduction and Goals
 
 ### 1.1 Requirements overview
-19 parts, 78 features and 147 requirements in [01_SRS.md](01_SRS.md): 48 are built, 57 change, 42 are new. The design keeps what works. Nothing is rewritten for its own sake.
+19 parts, 78 features and 157 requirements in [01_SRS.md](01_SRS.md): 50 are built, 58 change, 49 are new. For each feature [feasibility.md](feasibility.md) says whether it is built, reused from another product of ours or taken from others. The design keeps what works. Nothing is rewritten for its own sake.
 
 ### 1.2 Quality goals, ranked
 
@@ -143,8 +143,8 @@ Core parts depend only on core parts. `~` stands for `apps/portal/src/tpl`. The 
 | Charts | chart library, maps, card, copy and workbook writer | `packages/visuals`, `~/chartData.ts`, `~/ui/copy.ts`, `packages/semantic/src/xlsx.ts` | `packages/visuals/src/z/parts`, `packages/visuals/src/maps`, `~/cards` |
 | Frame and search | menu, header, addresses, languages, search, fences for faults | `~/shell`, `~/routes.ts`, `apps/portal/src/lang.ts` | `~/parts`, `~/faults`, `~/shell/css` |
 | Look and accessibility | tokens, parts of the look, template | `packages/design-template`, `~/ui/blocks.tsx`, `ops/a11y*` | `~/ui/look` |
-| Access and security | sign-in, rules for the browser, packages | `ops/ensure-platform.ts`, `apps/portal/public/_headers` | `ops/access`, `~/access`, `apps/portal/functions/_middleware.ts`, `apps/portal/public/_routes.json`, `docs/security-review.md` |
-| Checks and delivery | checks, deploy, undo, watch, tidy repository | `.github`, `ops`, `tests` | `ops/checks/rules`, `ops/after-deploy`, `ops/watch`, `tests/proof/run`, `tests/proof/files`, `tests/proof/pictures` |
+| Access and security | sign-in, rules for the browser, packages | `ops/ensure-platform.ts`, `apps/portal/public/_headers` | `ops/access`, `~/access`, `apps/portal/functions/_middleware.ts`, `apps/portal/public/_routes.json`, `docs/security-review.md`, `ops/daily/sign-ins.ts`, `apps/portal/public/licences.txt` |
+| Checks and delivery | checks, deploy, undo, watch, tidy repository | `.github`, `ops`, `tests` | `docs/runbook.md`, `ops/checks/rules`, `ops/after-deploy`, `ops/watch`, `tests/proof/run`, `tests/proof/files`, `tests/proof/pictures` |
 
 ### 5.3 C4 Level 3: modules
 
@@ -153,7 +153,7 @@ A module may use every core part and the modules named here. No core part may us
 | Module | Main places | New places | May also use |
 | :--- | :--- | :--- | :--- |
 | Home and hot topics | `~/home`, `~/topics`, `~/pages/Home.tsx` | `~/home/parts` | Dashboards, Explorer, Question box, Collections, Personal layer, Catalogue |
-| Catalogue and indicator page | `~/pages/Catalogue.tsx`, `~/pages/Indicator.tsx` | `~/catalogue`, `~/indicator` | Explorer, Collections, Personal layer, Excel and PowerPoint |
+| Catalogue and indicator page | `~/pages/Catalogue.tsx`, `~/pages/Indicator.tsx` | `~/catalogue`, `~/indicator` | Explorer, Collections, Personal layer, Excel and PowerPoint, Dashboards |
 | Dashboards | `dashboards`, `~/dashboard`, `packages/semantic/src/dashboardsV3.ts` | `~/dashboard/parts`, `packages/semantic/src/dashboards`, `ops/daily/coverage.ts` | Explorer, Personal layer, Excel and PowerPoint, Collections |
 | Explorer | `~/explore`, `~/pages/Explore.tsx` | `~/explore/parts`, `~/explore/page.tsx`, `~/explore/hints.yaml` | Question box, Excel and PowerPoint, Collections |
 | Question box | `~/ai` | `~/ai/parts` | Dashboards, Explorer, Guide |
@@ -345,7 +345,7 @@ Behaviour that holds everywhere: a state has a word and never only a colour; wai
 
 | Name | Content | Limit | When full |
 | :--- | :--- | :--- | :--- |
-| `zohelo-bi.favourites.v1` | favourites, with the last value seen | 50 | the reader is told |
+| `zohelo-bi.favourites.v1` | favourites, with the last value seen and the limit a reader has set | 50 | the reader is told |
 | `zohelo-bi.visits.v1` | visited pages with a count | 100 | the least used goes; the only list that forgets, and the guide says so |
 | `zohelo-bi.saved-views.v1` | saved views | 50 | the reader is told |
 | `zohelo-bi.collections.v1` | collections | 20, with 30 views each | the reader is told |
@@ -367,13 +367,17 @@ Behaviour that holds everywhere: a state has a word and never only a colour; wai
 | one card breaks | a chart cannot be drawn | fence around the card, "try again", counted | maintainer |
 | a deploy is bad | a page without a figure | undone by script, one issue | maintainer |
 | figures are old | newer than 9 days expected | one issue | maintainer |
-| signed out | after 24 hours | line with a way to sign in | reader |
+| signed out | after 24 hours, or when an account was taken off the list | line with a way to sign in | reader |
+| many refused sign-ins | more than 10 in a day | one issue with numbers only | owner |
 
 What is counted: name of the page, name of the card, kind of fault, version. Never: account, address with its choices, words of a question.
 
 ### 8.4 Security and access
 
 - **Sign-in** stands in front of every address; the check asks each address of the route list without sign-in, before a merge for the list and after a deploy on the live names.
+- **Sessions** last at most 24 hours. When a deploy finds an account that is no longer on the list, it ends all open sessions of the portal; everybody else signs in once more (ADR-21).
+- **Connections** are encrypted; an address asked without encryption is led to the encrypted one by Cloudflare.
+- **Licences** of everything that reaches the reader stand in `/licences.txt`, made by `ops/access/licences.ts`.
 - **Keys** only read, and only the published files. No key reaches the browser. Checks of pull requests get none.
 - **Browser rules** (`_headers`): scripts, letters and data only from our own address; pictures also from data made in the page; no plug-ins, no framing, forms only to ourselves. Styles set in the page by the chart code are allowed, scripts in the page are not.
 - **Input** from an address is compared with the list of indicators, areas and choices; what is unknown is ignored and said. Text of a reader is shown as text, never as page code, also when it comes from a file or a sent link.
@@ -477,6 +481,24 @@ The architect decided these; the owner can overrule any of them. Accepted ones a
 ### ADR-20 The tools stay
 - **Decision.** React, Vite, TypeScript, our own chart library, Cloudflare Pages, GitHub Actions. No chart library from outside, no database, no state library.
 - **Why.** No requirement needs another one, and 48 types of charts with tables exist.
+
+### ADR-21 Sessions and the record of sign-ins stay with Cloudflare Access
+- **Decision.** The deploy compares the allowed accounts of the running rule with the new list. When one is gone, it calls "revoke_tokens" of the portal, which ends all its sessions. Once a day a script reads the record of the sign-in ("access_requests"), counts, and prints numbers only.
+- **Why.** Ending one person's sessions needs a wider key; ending all of them needs only the right to change the sign-in, which the deploy has, and costs each reader one sign-in. The record holds accounts, so it is not copied into a public repository.
+- **Facts.** Both calls stand in Cloudflare's description of its interface (read 28 December 2026). The free plan keeps the record for 24 hours, so a count once a day misses nothing.
+- **Not proven.** Whether the deploy key may read the record ("Access: Audit Logs Read"), and whether attempts of accounts that are not on the list are in it. The issue starts with both and says what it found.
+
+### ADR-22 A click on a mark sets a filter of the page
+- **Decision.** The menu of a mark (CHART-016) gets the step "Show everywhere on this page". It writes the area into the filter that exists, `geo`, or the period into a new one, `at`. Cards that compare areas show that period; cards over time keep their course and say that they do not follow it.
+- **Why.** One menu for a mark in the whole portal, and an address that opens the same view again.
+
+### ADR-23 Three fixed calculations
+- **Decision.** `calc=ratio`, `calc=difference` or `calc=per-person` in the address of the explorer. The result is worked out in the browser from the two published series, period by period, before the view is built. Difference only for the same unit; per person only for yearly totals, with the published population of the same area and year.
+- **Why.** These can be checked by hand. No formula language: see the specification.
+
+### ADR-24 The running of the portal is written down once
+- **Decision.** `docs/runbook.md` has one heading per case. `ops/watch/alert.ts` puts the link to the heading into every alert, and a rule of the check refuses an alert without a heading.
+- **Why.** Steps that nobody finds at the right moment do not help.
 
 ## 10. Quality Requirements
 
