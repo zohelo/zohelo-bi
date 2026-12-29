@@ -6371,13 +6371,13 @@
     },
     {
       "ticket_id": "LOOK-007",
-      "title": "Neighbouring colours of charts differ in lightness",
+      "title": "Chart colours can be told apart by everybody",
       "release": 2,
-      "objective": "The five colours of series in packages/design-template/tokens.json lie 4 to 9 points of lightness apart, and the third, fourth and fifth have less than 3 to 1 against white. The hues stay, four colours get darker: series-1 #2468ba, series-2 #eb6834 as today, series-3 #127653, series-4 #c48500, series-5 #c72360. packages/design-template/tokens.css, which repeats the list, gets the same values. The remarks \"Below 3:1\" of the three colours go, also in packages/design-template/docs/04-chart-library.md. The steps of maps (seq-1 to seq-5) stay as they are.",
+      "objective": "The five colours of series in packages/design-template/tokens.json lie 4 to 9 points of lightness apart, and the third, fourth and fifth have less than 3 to 1 against white. For a reader with the most common colour blindness the third and the fifth nearly meet. The new colours: series-1 #1359c3, series-2 #db5d42, series-3 #04573f, series-4 #d57f00, series-5 #bb358d. They were searched so that every pair differs, not only neighbours, because any two lines can cross. They come right after the dashes and shapes of CHART-011, in the same release. packages/design-template/tokens.css, which repeats the list, gets the same values. The remarks \"Below 3:1\" of the three colours go, also in packages/design-template/docs/04-chart-library.md. The steps of maps (seq-1 to seq-5) stay as they are.",
       "module": "Look and accessibility",
       "feature": "Usable by everybody",
       "requirements": ["LOO-03"],
-      "depends_on": ["CHECK-001"],
+      "depends_on": ["CHART-011", "CHECK-001"],
       "target_files": [
         "packages/design-template/tokens.json",
         "packages/design-template/tokens.css",
@@ -6396,7 +6396,7 @@
           "examples": [
             {
               "input": "series-1 to series-5",
-              "result": "5.6, 3.2, 5.6, 3.1, 5.5, rounded to one decimal"
+              "result": "6.5, 3.7, 8.6, 3.1, 5.2, rounded to one decimal"
             }
           ]
         },
@@ -6408,7 +6408,19 @@
           "examples": [
             {
               "input": "series-1 to series-5 of tokens.json and of tokens.css",
-              "result": "15.7, 15.9, 16.5, 15.8, rounded to one decimal, the same in both files"
+              "result": "15.4, 23.1, 28.8, 15.4, rounded to one decimal, the same in both files"
+            }
+          ]
+        },
+        {
+          "id": "S-LOOK-007-3",
+          "given": "each of the ten pairs of the five colours, turned into what a reader with deuteranopia sees (matrix of Machado and others 2009, severity 1, on linear RGB)",
+          "when": "their distance in CIELAB (CIE 1976) is worked out",
+          "then": "every pair is at least 20 apart",
+          "examples": [
+            {
+              "input": "series-1 to series-5",
+              "result": "least distance 23.3, between series-2 and series-4"
             }
           ]
         }
@@ -6421,11 +6433,11 @@
       "ticket_id": "CHART-011",
       "title": "Every chart fits 360 pixels and can be read",
       "release": 2,
-      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (bun.lock follows from it), and the proof shows that it works in the portal. In the library one rule for all kinds shortens and leaves out labels, no text is smaller than 11 pixels, and neighbouring lines differ by their dashes or by the shape of their points too. The colours are those of LOOK-007. The proof draws the sample of each of the 48 kinds at 360, 768 and 1440 pixels and asks: nothing is cut off, no text under 11 pixels, no two labels over each other, marks with at least 3 to 1 against the ground, neighbouring series at least 15 points of lightness apart.",
+      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (bun.lock follows from it), and the proof shows that it works in the portal. In the library one rule for all kinds shortens and leaves out labels, no text is smaller than 11 pixels, and neighbouring lines differ by their dashes or by the shape of their points too. The colours follow in LOOK-007. The proof draws the sample of each of the 48 kinds at 360, 768 and 1440 pixels and asks: nothing is cut off, no text under 11 pixels, no two labels over each other, neighbouring lines with different dashes or shapes.",
       "module": "Charts",
       "feature": "Readable everywhere",
       "requirements": ["CHA-02"],
-      "depends_on": ["LOOK-007", "CHECK-001"],
+      "depends_on": ["CHECK-001"],
       "target_files": ["packages/visuals/package.json", "tests/proof/charts/readable.mjs"],
       "new_files": ["tests/proof/charts/readable.mjs"],
       "read": ["packages/visuals/src/samples.ts"],
@@ -6457,13 +6469,13 @@
         },
         {
           "id": "S-CHART-011-3",
-          "given": "five series next to each other",
-          "when": "their colours are compared",
-          "then": "they differ also in grey",
+          "given": "a line chart of five series",
+          "when": "it is drawn",
+          "then": "the lines can be told apart without colour",
           "examples": [
             {
-              "input": "series 1 to 5",
-              "result": "least difference in lightness 15"
+              "input": "one line chart with 5 series",
+              "result": "5 different pairs of dash and point shape"
             }
           ]
         }
