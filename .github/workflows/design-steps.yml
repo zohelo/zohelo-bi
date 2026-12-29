@@ -1,0 +1,54 @@
+name: Design steps
+
+# This check is red when a pull request changes the specification, design or backlog of the product while an earlier
+# step is missing, changed or not approved (LIFECYCLE.md, step 2, in the framework repository, at a fixed commit).
+# It is not a required check: GitHub reports a red result and still allows the merge.
+
+on:
+  pull_request:
+    paths:
+      - .spec-engine/changes/zohelo-bi/**
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: design-steps-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  design-steps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the check compares with main
+          persist-credentials: false
+      - name: Get the check of the lab
+        env:
+          LINE_COMMIT: b612e2bf1770476b171e7ecc3ba09044cdb3b3f5
+          LINE: ${{ runner.temp }}/line
+        run: |
+          set -euo pipefail
+          git init -q "$LINE"
+          git -C "$LINE" fetch -q --depth 1 https://github.com/rutkala-lab/spec-engine-template "$LINE_COMMIT"
+          git -C "$LINE" checkout -q FETCH_HEAD
+          (cd "$LINE" && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+      - name: Order of the design steps
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          GH_TOKEN: ${{ github.token }}
+          LINE: ${{ runner.temp }}/line
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
+            --jq '.[] | select(.pull_request == null) | .number' > "$RUNNER_TEMP/issues"
+          # Issues of the backlog that are done: their files are not compared with the repository again. Only issues
+          # the import wrote itself count.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=closed&creator=zohelo-automation%5Bbot%5D&per_page=100" \
+            --jq '.[] | select(.state_reason == "completed") | .body // "" | capture("<!-- task-id: (?<id>[A-Z]+-[0-9]+) -->").id' \
+            > "$RUNNER_TEMP/finished"
+          node "$LINE/dist/src/gates/main.js" check --change .spec-engine/changes/zohelo-bi --issues "$RUNNER_TEMP/issues" \
+            --finished "$RUNNER_TEMP/finished" --base "origin/$BASE_REF"
