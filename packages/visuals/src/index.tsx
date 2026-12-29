@@ -4,10 +4,7 @@
 
 import {
   Chart,
-  FAMILY_INFO as FAMILIES,
   Legend,
-  NEED_INFO as NEEDS,
-  STYLE_INFO as STYLES,
   buildScene as buildSceneOf,
   legendItems as legendItemsOf,
   regionSeries,
@@ -45,26 +42,6 @@ export const legendItems = (p: ChartProps) => legendItemsOf(own(p));
 export const tileMapSeries = (values: Record<string, number | null | undefined>, label: string, id?: string) =>
   regionSeries(POLAND, values, label, id);
 
-export const VOIVODESHIP_TILES = POLAND.regions;
-export const POLAND_BOX = POLAND.box;
-/** In the order of the keys: where outlines touch, the picture behind the home page paints the later one on top. */
-export const VOIVODESHIP_PATHS: Record<string, string> = Object.fromEntries(
-  POLAND.regions.map((r): [string, string] => [r.key, r.path]).sort(([a], [b]) => a.localeCompare(b)),
-);
+export { POLAND_BOX, VOIVODESHIP_PATHS, VOIVODESHIP_TILES } from "./outlines";
 
-export const FAMILY_INFO: typeof FAMILIES = {
-  ...FAMILIES,
-  standard: { ...FAMILIES.standard, pl: "Standard zohelo", en: "zohelo standard" },
-};
-export const STYLE_INFO: typeof STYLES = {
-  ...STYLES,
-  standard: {
-    ...STYLES.standard,
-    notePl: "Domyślny język zohelo: jeden wniosek na wykres, wytyczne ONS, Eurostatu i Our World in Data.",
-    noteEn: "The zohelo default: one message per chart, ONS, Eurostat and Our World in Data guidance.",
-  },
-};
-export const NEED_INFO: typeof NEEDS = {
-  ...NEEDS,
-  regions: { pl: "Wymaga danych dla województw.", en: "Needs voivodeship data." },
-};
+export { FAMILY_INFO, NEED_INFO, STYLE_INFO } from "./words";
