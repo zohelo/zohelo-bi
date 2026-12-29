@@ -11467,7 +11467,7 @@
       "ticket_id": "ANALYS-012",
       "title": "Before and after a date",
       "release": 4,
-      "objective": "A new analysis asks for a date and compares what happened with the forecast from the time before it, with its band. The sentence says how far the values lie outside the band. Always there: \"Other things that happened at the same time are not taken out.\" At least three whole years before and three periods after are needed. The method is beforeAfter(y, m, at) of @zohelo/stats; at is the position of the first value after the date. It gives expected, low and high (the 80 percent band) for each value after it, difference (mean of value minus expected), above and below (how many values lie outside the band); null for fewer than three whole years before or three values after. The page says \"outside the band\" when more than half of the values lie outside on one side.",
+      "objective": "A new analysis asks for a date and compares what happened with the forecast from the time before it, with its band. The sentence says how far the values lie outside the band. Always there: \"Other things that happened at the same time are not taken out.\" At least three whole years before and 12 values after are needed, monthly or quarterly. Yearly series are refused: with nothing special at the date, about one in four of the published ones would still be called \"outside the band\", with 3 years after as with 12 (tried on 29 December 2026; about one in eight for months and quarters). The page names this one in eight. The method is beforeAfter(y, m, at) of @zohelo/stats; at is the position of the first value after the date. It gives expected, low and high (the 80 percent band) for each value after it, difference (mean of value minus expected), above and below (how many values lie outside the band); null for fewer than three whole years before or three values after; the limit of 12 is the page's own. The page says \"outside the band\" when more than half of the values lie outside on one side.",
       "module": "Analyses",
       "feature": "More questions",
       "requirements": ["ANA-09"],
@@ -11495,13 +11495,17 @@
         },
         {
           "id": "S-ANALYS-012-2",
-          "given": "a date with two periods after it",
+          "given": "a date with fewer than 12 values after it, or a yearly series",
           "when": "it is chosen",
           "then": "it is refused",
           "examples": [
             {
-              "input": "2 periods",
-              "result": "\"At least three periods after the date are needed\""
+              "input": "11 months",
+              "result": "\"At least 12 values after the date are needed\""
+            },
+            {
+              "input": "life expectancy, yearly",
+              "result": "\"This question works for monthly and quarterly indicators\""
             }
           ]
         }
