@@ -1,6 +1,6 @@
-// bi.zohelo.com pages for the accessibility check (ops/a11y.mjs, zohelo-data#2499): the template's main routes.
+// bi.zohelo.com pages for the shared accessibility check of the lab (rutkala-lab/spec-engine-template, accessibility/): the template's main routes.
 // CI scans the build that production deploys (check.yml builds it in the same data mode as deploy.yml) served by
-// `wrangler pages dev` with the read token (ops/a11y.sh, --origin); without --origin the runner serves
+// `wrangler pages dev` with the read token (ops/a11y.sh, --origin); without --origin the check serves
 // apps/portal/dist alone (SPA fallback, /api answered 503), which is enough for a sample-data build.
 // A page is scanned only when its <h1> is shown and no error (role="alert", not-found page) is on it.
 // CI builds live (decision O37): /kpi/hicp_annual_rate is a v2 KPI (and a sample one). A published file that is
