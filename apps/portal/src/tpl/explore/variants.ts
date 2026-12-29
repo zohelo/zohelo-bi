@@ -169,7 +169,7 @@ export type VariantContext = { voivodeships: boolean; periods: number; years: nu
 export function variantVerdict(v: ChartVariant, ctx: VariantContext): { ok: true } | { ok: false; need: VariantNeed } {
   for (const n of v.needs ?? []) {
     if (UNMET.includes(n)) return { ok: false, need: n };
-    if (n === "voivodeships" && !ctx.voivodeships) return { ok: false, need: n };
+    if (n === "regions" && !ctx.voivodeships) return { ok: false, need: n };
     if (n === "two-periods" && ctx.periods < 2) return { ok: false, need: n };
     if (n === "previous-year" && ctx.years < 2) return { ok: false, need: n };
     if (n === "three-measures" && ctx.measures < 3) return { ok: false, need: n };
