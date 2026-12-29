@@ -6370,66 +6370,6 @@
       "started_by": []
     },
     {
-      "ticket_id": "LOOK-007",
-      "title": "Chart colours can be told apart by everybody",
-      "release": 2,
-      "objective": "The five colours of series in packages/design-template/tokens.json lie 4 to 9 points of lightness apart, and the third, fourth and fifth have less than 3 to 1 against white. For a reader with the most common colour blindness the third and the fifth nearly meet. The new colours: series-1 #1359c3, series-2 #db5d42, series-3 #04573f, series-4 #d57f00, series-5 #bb358d. They were searched so that every pair differs, not only neighbours, because any two lines can cross. They come right after the dashes and shapes of CHART-011, in the same release. packages/design-template/tokens.css, which repeats the list, gets the same values. The remarks \"Below 3:1\" of the three colours go, also in packages/design-template/docs/04-chart-library.md. The steps of maps (seq-1 to seq-5) stay as they are.",
-      "module": "Look and accessibility",
-      "feature": "Usable by everybody",
-      "requirements": ["LOO-03"],
-      "depends_on": ["CHART-011", "CHECK-001"],
-      "target_files": [
-        "packages/design-template/tokens.json",
-        "packages/design-template/tokens.css",
-        "packages/design-template/docs/04-chart-library.md",
-        "tests/proof/look/series-colours.mjs"
-      ],
-      "new_files": ["tests/proof/look/series-colours.mjs"],
-      "read": [],
-      "uses": ["format: json", "format: css", "format: markdown", "tool: playwright"],
-      "acceptance_criteria_gherkin": [
-        {
-          "id": "S-LOOK-007-1",
-          "given": "the five colours on white",
-          "when": "their contrast is worked out by the formula of WCAG 2.2",
-          "then": "each has at least 3 to 1",
-          "examples": [
-            {
-              "input": "series-1 to series-5",
-              "result": "6.5, 3.7, 8.6, 3.1, 5.2, rounded to one decimal"
-            }
-          ]
-        },
-        {
-          "id": "S-LOOK-007-2",
-          "given": "the lightness (L* of CIELAB) of the five colours",
-          "when": "each is compared with the next one",
-          "then": "they lie at least 15 points apart",
-          "examples": [
-            {
-              "input": "series-1 to series-5 of tokens.json and of tokens.css",
-              "result": "15.4, 23.1, 28.8, 15.4, rounded to one decimal, the same in both files"
-            }
-          ]
-        },
-        {
-          "id": "S-LOOK-007-3",
-          "given": "each of the ten pairs of the five colours, turned into what a reader with deuteranopia sees (matrix of Machado and others 2009, severity 1, on linear RGB)",
-          "when": "their distance in CIELAB (CIE 1976) is worked out",
-          "then": "every pair is at least 20 apart",
-          "examples": [
-            {
-              "input": "series-1 to series-5",
-              "result": "least distance 23.3, between series-2 and series-4"
-            }
-          ]
-        }
-      ],
-      "remove": [],
-      "divide": [],
-      "started_by": []
-    },
-    {
       "ticket_id": "CHART-011",
       "title": "Every chart fits 360 pixels and can be read",
       "release": 2,
@@ -6476,6 +6416,54 @@
             {
               "input": "one line chart with 5 series",
               "result": "5 different pairs of dash and point shape"
+            }
+          ]
+        }
+      ],
+      "remove": [],
+      "divide": [],
+      "started_by": []
+    },
+    {
+      "ticket_id": "LOOK-007",
+      "title": "Chart colours can be told apart by everybody",
+      "release": 2,
+      "objective": "The five colours of series in packages/design-template/tokens.json lie 4 to 9 points of lightness apart, and the third, fourth and fifth have less than 3 to 1 against white. For a reader with the most common colour blindness the third and the fifth nearly meet. The new colours: series-1 #1359c3, series-2 #db5d42, series-3 #04573f, series-4 #d57f00, series-5 #bb358d. They were searched so that every pair differs, not only neighbours, because any two lines can cross. They come right after the dashes and shapes of CHART-011, in the same release. packages/design-template/tokens.css, which repeats the list, gets the same values. The remarks \"Below 3:1\" of the three colours go, also in packages/design-template/docs/04-chart-library.md. The steps of maps (seq-1 to seq-5) stay as they are.",
+      "module": "Look and accessibility",
+      "feature": "Usable by everybody",
+      "requirements": ["LOO-03"],
+      "depends_on": ["CHART-011", "CHECK-001"],
+      "target_files": [
+        "packages/design-template/tokens.json",
+        "packages/design-template/tokens.css",
+        "packages/design-template/docs/04-chart-library.md",
+        "tests/proof/look/series-colours.mjs"
+      ],
+      "new_files": ["tests/proof/look/series-colours.mjs"],
+      "read": [],
+      "uses": ["format: json", "format: css", "format: markdown", "tool: playwright"],
+      "acceptance_criteria_gherkin": [
+        {
+          "id": "S-LOOK-007-1",
+          "given": "the five colours on white",
+          "when": "their contrast (formula of WCAG 2.2) and their lightness (L* of CIELAB) are worked out",
+          "then": "each has at least 3 to 1, and each lies at least 15 points of lightness from the next one",
+          "examples": [
+            {
+              "input": "series-1 to series-5 of tokens.json and of tokens.css",
+              "result": "contrast 6.5, 3.7, 8.6, 3.1, 5.2; steps of lightness 15.4, 23.1, 28.8, 15.4; rounded to one decimal, the same in both files"
+            }
+          ]
+        },
+        {
+          "id": "S-LOOK-007-2",
+          "given": "each of the ten pairs of the five colours, turned into what a reader with deuteranopia sees (matrix of Machado and others 2009, severity 1, on linear RGB)",
+          "when": "their distance in CIELAB (CIE 1976) is worked out",
+          "then": "every pair is at least 20 apart",
+          "examples": [
+            {
+              "input": "series-1 to series-5",
+              "result": "least distance 23.3, between series-2 and series-4"
             }
           ]
         }
