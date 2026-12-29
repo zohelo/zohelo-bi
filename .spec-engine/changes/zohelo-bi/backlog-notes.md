@@ -200,3 +200,7 @@ On 28 December 2026 an AI session that did not write them read the 17 new issues
 ## Corrections of 29 December 2026: the shared chart library
 
 The charts are drawn by the chart library of the lab (ADR-20). CHART-001 and CHART-006 to 010 divided files that now stand there, divided already; they are taken out. CHART-002, 003 and 015 stay here in a smaller form, because the library draws circles and any map already. CHART-005, 011, 012, 014 and 016 are built in the lab, and the issue here raises the commit and proves it. LOOK-007 is new: the five colours of series did not meet CHA-02. Its colours were searched by a program for every pair of lines and three kinds of colour blindness: the closest pair is 18.9 apart, today 12.9 (CIELAB). It waits for CHART-011, so that dashes and shapes come first. Paths and names were corrected in ACCESS-015, CHECK-003, CHECK-006, DASH-008, DASH-033, EXPLOR-008 and LOOK-002. Checked by script only.
+
+## Corrections of 29 December 2026: the shared statistics
+
+The methods of the analyses stand in the statistics of the lab, and new ones are written there; the pages, their words and their proof stay here. ANALYS-006 raises the commit for STL. ANALYS-017 is new and raises it for the six methods of ANALYS-008 to 013, which keep only their page and wait for it. ANALYS-007 and EXPLOR-025 name the functions in their text, because they can no longer be read here. Charts and statistics are one package, so every issue that raises the commit names it in both places. Checked by script only.

@@ -157,7 +157,7 @@ A module may use every core part and the modules named here. No core part may us
 | Dashboards | `dashboards`, `~/dashboard`, `packages/semantic/src/dashboardsV3.ts` | `~/dashboard/parts`, `packages/semantic/src/dashboards`, `ops/daily/coverage.ts` | Explorer, Personal layer, Excel and PowerPoint, Collections |
 | Explorer | `~/explore`, `~/pages/Explore.tsx` | `~/explore/parts`, `~/explore/page.tsx`, `~/explore/hints.yaml` | Question box, Excel and PowerPoint, Collections |
 | Question box | `~/ai` | `~/ai/parts` | Dashboards, Explorer, Guide |
-| Analyses | `packages/stats`, `~/analysis`, `~/pages/Analysis.tsx` | `packages/stats/src/parts`, `~/analysis/parts`, `~/analysis/kinds` | Explorer, Collections, Excel and PowerPoint |
+| Analyses | `packages/stats`, `~/analysis`, `~/pages/Analysis.tsx` | `~/analysis/parts`, `~/analysis/kinds` | Explorer, Collections, Excel and PowerPoint |
 | Excel, PowerPoint and pictures | `~/ui/pptx.ts`, `~/explore/exportView.ts` | `~/office` | Explorer |
 | Collections and saved views | `apps/portal/src/collections.ts`, `~/pages/Collection.tsx` | `~/collections` | Excel and PowerPoint, Explorer, Dashboards |
 | Personal layer | `~/personal.ts`, `~/pages/ForYou.tsx` | `~/foryou` | Home, Dashboards, Explorer, Collections, Catalogue |
@@ -446,7 +446,7 @@ The architect decided these; the owner can overrule any of them. Accepted ones a
 - **Why.** History stays readable, and the next deploy brings the repair.
 
 ### ADR-12 Season with STL
-- **Decision.** `packages/stats` gets the season-trend method STL in its robust form in place of the classical one; the forecast keeps its method and its comparison with the simple one.
+- **Decision.** The statistics of the lab, which `packages/stats` hands out, get the season-trend method STL in its robust form in place of the classical one; the forecast keeps its method and its comparison with the simple one.
 - **Why.** The research (R-128, R-129) names it as the method that a single unusual value does not upset. It is textbook mathematics and needs no package.
 - **Not proven.** On our series; the first issue compares both on stored series with a known season.
 

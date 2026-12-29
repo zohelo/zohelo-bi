@@ -1088,7 +1088,7 @@
       "ticket_id": "CHART-005",
       "title": "A chart that is given different units refuses to mix them",
       "release": 1,
-      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (bun.lock follows from it), and the proof shows that it works in the portal. When a chart with one scale (lines, columns, bars, ranking, map) gets series whose field unit differs, it draws only those of the main unit and puts the names of the others under the chart, as a last guard behind mayCompare (TRUST-001). The table shows each series with its own unit.",
+      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (packages/stats/package.json names the same commit, because both are one package; bun.lock follows from it), and the proof shows that it works in the portal. When a chart with one scale (lines, columns, bars, ranking, map) gets series whose field unit differs, it draws only those of the main unit and puts the names of the others under the chart, as a last guard behind mayCompare (TRUST-001). The table shows each series with its own unit.",
       "module": "Charts",
       "feature": "No wrong charts",
       "requirements": ["CHA-06"],
@@ -6373,7 +6373,7 @@
       "ticket_id": "CHART-011",
       "title": "Every chart fits 360 pixels and can be read",
       "release": 2,
-      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (bun.lock follows from it), and the proof shows that it works in the portal. In the library one rule for all kinds shortens and leaves out labels, no text is smaller than 11 pixels, and neighbouring lines differ by their dashes or by the shape of their points too. The colours follow in LOOK-007. The proof draws the sample of each of the 48 kinds at 360, 768 and 1440 pixels and asks: nothing is cut off, no text under 11 pixels, no two labels over each other, neighbouring lines with different dashes or shapes.",
+      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (packages/stats/package.json names the same commit, because both are one package; bun.lock follows from it), and the proof shows that it works in the portal. In the library one rule for all kinds shortens and leaves out labels, no text is smaller than 11 pixels, and neighbouring lines differ by their dashes or by the shape of their points too. The colours follow in LOOK-007. The proof draws the sample of each of the 48 kinds at 360, 768 and 1440 pixels and asks: nothing is cut off, no text under 11 pixels, no two labels over each other, neighbouring lines with different dashes or shapes.",
       "module": "Charts",
       "feature": "Readable everywhere",
       "requirements": ["CHA-02"],
@@ -6476,7 +6476,7 @@
       "ticket_id": "CHART-012",
       "title": "A chart takes the colours of its page",
       "release": 2,
-      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (bun.lock follows from it), and the proof shows that it works in the portal. The library gives colours by the order of the series when no role is set. It gets the field colours (from id to colour), and the legend and the table follow it. Without the field all stays as it is.",
+      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (packages/stats/package.json names the same commit, because both are one package; bun.lock follows from it), and the proof shows that it works in the portal. The library gives colours by the order of the series when no role is set. It gets the field colours (from id to colour), and the legend and the table follow it. Without the field all stays as it is.",
       "module": "Charts",
       "feature": "Readable everywhere",
       "requirements": ["CHA-02"],
@@ -10240,7 +10240,7 @@
       "ticket_id": "CHART-014",
       "title": "Borders of the counties, one file for each voivodeship",
       "release": 4,
-      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (bun.lock follows from it), and the proof shows that it works in the portal. A program there takes the borders of counties from the state register of borders (PRG, geoportal.gov.pl), makes them simple and writes one map for each voivodeship, in the same box as the map of Poland, so that all 16 fit together. Each is an entry of its own in the package. First its terms are read: they and the way to name the source stand in the first lines of every file; when they do not allow this use the issue ends there with that result, and CHART-015 does not start. All 16 files together have at most 400 KB, each at most 40 KB; neighbours share their line without a gap.",
+      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (packages/stats/package.json names the same commit, because both are one package; bun.lock follows from it), and the proof shows that it works in the portal. A program there takes the borders of counties from the state register of borders (PRG, geoportal.gov.pl), makes them simple and writes one map for each voivodeship, in the same box as the map of Poland, so that all 16 fit together. Each is an entry of its own in the package. First its terms are read: they and the way to name the source stand in the first lines of every file; when they do not allow this use the issue ends there with that result, and CHART-015 does not start. All 16 files together have at most 400 KB, each at most 40 KB; neighbours share their line without a gap.",
       "module": "Charts",
       "feature": "Maps",
       "requirements": ["CHA-09"],
@@ -10326,7 +10326,7 @@
       "ticket_id": "CHART-016",
       "title": "A mark offers to go one level down",
       "release": 4,
-      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (bun.lock follows from it), and the proof shows that it works in the portal. The chart gets the field down: for a mark a list of possible steps {label, go}. Click, touch and Enter on such a mark open a small menu: \"By quarter\", \"By voivodeship\", \"By age\". A chart whose page gives no steps is as before. The step back is drawn by the page.",
+      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (packages/stats/package.json names the same commit, because both are one package; bun.lock follows from it), and the proof shows that it works in the portal. The chart gets the field down: for a mark a list of possible steps {label, go}. Click, touch and Enter on such a mark open a small menu: \"By quarter\", \"By voivodeship\", \"By age\". A chart whose page gives no steps is as before. The step back is drawn by the page.",
       "module": "Charts",
       "feature": "One level down",
       "requirements": ["CHA-10"],
@@ -10967,19 +10967,14 @@
       "ticket_id": "ANALYS-006",
       "title": "The season by a method that one odd value does not upset",
       "release": 4,
-      "objective": "packages/stats/src/parts/stl.ts works out trend and season with STL in its robust form (Cleveland and others, 1990; ADR-12). It is compared first with the classical method on stored series with a known season; the result goes into docs/analysis-design.md. The classical method decompose stays for the comparison and for the forecast.",
+      "objective": "It is built in the statistics of the lab (folder stats of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/stats/package.json; packages/visuals/package.json names the same commit, because both are one package, and bun.lock follows from it. stl(y, m) works out trend and season with STL in its robust form (Cleveland and others, 1990; ADR-12) and gives trend, seasonal and residual (one number for each value), weights (0 to 1, how much each value counted), strength and adjusted, or null for fewer than three whole years. The lab compares it with the classical method on stored series with a known season; the result goes into docs/analysis-design.md. The classical method decompose stays for the comparison and for the forecast.",
       "module": "Analyses",
       "feature": "Question, answer, method",
       "requirements": ["ANA-04"],
       "depends_on": [],
-      "target_files": [
-        "packages/stats/src/index.ts",
-        "packages/stats/src/index.test.ts",
-        "docs/analysis-design.md",
-        "packages/stats/src/parts/stl.ts"
-      ],
-      "new_files": ["packages/stats/src/parts/stl.ts"],
-      "read": [],
+      "target_files": ["packages/stats/package.json", "packages/stats/src/index.test.ts", "docs/analysis-design.md"],
+      "new_files": [],
+      "read": ["packages/stats/src/index.ts"],
       "uses": ["tool: typescript", "format: markdown"],
       "acceptance_criteria_gherkin": [
         {
@@ -10991,6 +10986,10 @@
             {
               "input": "96 months",
               "result": "greatest error 0.1"
+            },
+            {
+              "input": "30 months, fewer than three whole years",
+              "result": "null"
             }
           ]
         },
@@ -11001,33 +11000,21 @@
           "then": "the season moves by at most 0.5",
           "examples": [
             {
-              "input": "month 40 = 1200",
+              "input": "month 40 ten times its value",
               "result": "greatest error 0.5; classical method: over 5"
-            }
-          ]
-        },
-        {
-          "id": "S-ANALYS-006-3",
-          "given": "fewer than three whole years",
-          "when": "stl is asked",
-          "then": "it gives nothing",
-          "examples": [
-            {
-              "input": "30 months",
-              "result": "null"
             }
           ]
         }
       ],
       "remove": [],
       "divide": [],
-      "started_by": ["packages/stats/src/index.ts"]
+      "started_by": []
     },
     {
       "ticket_id": "EXPLOR-025",
       "title": "A forecast in a view",
       "release": 4,
-      "objective": "A view with one series over time gets the choice \"Forecast\": the line goes on dashed with its band, by the rules and with the cautions of the analysis \"forecast\". The program is that of packages/stats and apps/portal/src/tpl/explore/parts/forecast.ts, not that of the analyses, which the explorer may not use; a proof compares both on the same series.",
+      "objective": "A view with one series over time gets the choice \"Forecast\": the line goes on dashed with its band, by the rules and with the cautions of the analysis \"forecast\". The program is that of packages/stats and apps/portal/src/tpl/explore/parts/forecast.ts, not that of the analyses, which the explorer may not use; a proof compares both on the same series. forecast(y, m, h) of @zohelo/stats takes the values without gaps, the periods in a year (12, 4 or 1) and the number of periods ahead (12, 4 or 3); it gives forecast (method, mean, sd) and backtest (mae, mape, tests), or null for too short a series. The band is mean ± 1.2816 × sd.",
       "module": "Explorer",
       "feature": "Forecast in a view",
       "requirements": ["EXP-08"],
@@ -11087,7 +11074,7 @@
       "ticket_id": "ANALYS-007",
       "title": "The analysis \"season\" uses the robust method",
       "release": 4,
-      "objective": "apps/portal/src/tpl/analysis/parts/season.ts takes stl in place of decompose. The method text names it, and the odd months, those that the method gave little weight, are listed as a fact.",
+      "objective": "apps/portal/src/tpl/analysis/parts/season.ts takes stl in place of decompose. The method text names it, and the odd months, those that the method gave little weight, are listed as a fact. stl(y, m) of @zohelo/stats gives trend, seasonal, residual, weights, strength and adjusted, one number for each value where it is a list. A month is odd when its weight is under 0.1.",
       "module": "Analyses",
       "feature": "Question, answer, method",
       "requirements": ["ANA-04"],
@@ -11098,7 +11085,7 @@
         "tests/proof/analyses/robust-season.mjs"
       ],
       "new_files": ["tests/proof/analyses/robust-season.mjs"],
-      "read": ["packages/stats/src/parts/stl.ts"],
+      "read": ["packages/stats/src/index.ts"],
       "uses": ["tool: typescript", "tool: playwright"],
       "acceptance_criteria_gherkin": [
         {
@@ -11222,25 +11209,87 @@
       "started_by": ["apps/portal/src/tpl/pages/Analysis.tsx"]
     },
     {
+      "ticket_id": "ANALYS-017",
+      "title": "The portal gets the methods of six new analyses",
+      "release": 4,
+      "objective": "It is built in the statistics of the lab (folder stats of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has all six in packages/stats/package.json; packages/visuals/package.json names the same commit, because both are one package, and bun.lock follows from it. The functions work on numbers only and know no periods, names or texts: constantPrices, changeParts, similar, gini, beforeAfter, scenario with yearlyRate. What each one takes and gives stands in the issue that uses it (ANALYS-008 to ANALYS-013). packages/stats/src/index.test.ts asks each one for a small case.",
+      "module": "Analyses",
+      "feature": "More questions",
+      "requirements": ["ANA-05", "ANA-06", "ANA-07", "ANA-08", "ANA-09", "ANA-10"],
+      "depends_on": ["ANALYS-006"],
+      "target_files": ["packages/stats/package.json", "packages/stats/src/index.test.ts"],
+      "new_files": [],
+      "read": ["packages/stats/src/index.ts"],
+      "uses": ["tool: typescript", "tool: bun"],
+      "acceptance_criteria_gherkin": [
+        {
+          "id": "S-ANALYS-017-1",
+          "given": "the package @zohelo/stats",
+          "when": "each new function is asked for a small case",
+          "then": "the answers are right",
+          "examples": [
+            {
+              "input": "constantPrices([5000, 8000], [100, 145], 1)",
+              "result": "[7250, 8000]"
+            },
+            {
+              "input": "changeParts([[8, 7.7], [24, 22.9], [6, 6.9]], [38, 37.5])",
+              "result": "change −0.5, parts −0.3, −1.1 and +0.9"
+            },
+            {
+              "input": "similar([[1, 1, 1], [1, 1, 1.1], [9, 9, 9]], 0)",
+              "result": "order 1, then 2"
+            },
+            {
+              "input": "gini([0, 10], [1, 1]) and gini([7, 7, 7], [1, 1, 1])",
+              "result": "0.5 and 0"
+            },
+            {
+              "input": "beforeAfter(y, 12, 48); y rises by 1 a month for 60 months, and by 5 more from position 48",
+              "result": "difference 5.0, above 12, below 0"
+            },
+            {
+              "input": "scenario(100, 0.02, 5) and scenario(100, 0.04, 5), the last value",
+              "result": "110.4 and 121.7"
+            }
+          ]
+        },
+        {
+          "id": "S-ANALYS-017-2",
+          "given": "input that a method cannot answer",
+          "when": "it is asked",
+          "then": "it says so and gives no figure",
+          "examples": [
+            {
+              "input": "gini([-1, 5], [1, 1])",
+              "result": "null"
+            },
+            {
+              "input": "changeParts with parts that give 96 percent of the total",
+              "result": "{ share: 0.96 }"
+            },
+            {
+              "input": "beforeAfter with two values after the date",
+              "result": "null"
+            }
+          ]
+        }
+      ],
+      "remove": [],
+      "divide": [],
+      "started_by": []
+    },
+    {
       "ticket_id": "ANALYS-008",
       "title": "In constant prices",
       "release": 4,
-      "objective": "A new analysis shows a value in money without the effect of prices: value times index of the base year divided by index of its year. The price index is the published yearly inflation index of the same country; the base year is the last whole year and can be changed. Sentence, chart with both lines, facts, cautions and method as in the other analyses. Values that are not money are refused.",
+      "objective": "A new analysis shows a value in money without the effect of prices: value times index of the base year divided by index of its year. The price index is the published yearly inflation index of the same country; the base year is the last whole year and can be changed. Sentence, chart with both lines, facts, cautions and method as in the other analyses. Values that are not money are refused. The method is constantPrices(values, index, base) of @zohelo/stats: value times index[base] divided by its own index; null where the value or its index is missing.",
       "module": "Analyses",
       "feature": "More questions",
       "requirements": ["ANA-05"],
-      "depends_on": ["ANALYS-016", "TRUST-004", "CHECK-001", "TRUST-001"],
-      "target_files": [
-        "packages/stats/src/index.ts",
-        "packages/stats/src/parts/constantPrices.ts",
-        "apps/portal/src/tpl/analysis/kinds/constant.ts",
-        "tests/proof/analyses/constant.mjs"
-      ],
-      "new_files": [
-        "packages/stats/src/parts/constantPrices.ts",
-        "apps/portal/src/tpl/analysis/kinds/constant.ts",
-        "tests/proof/analyses/constant.mjs"
-      ],
+      "depends_on": ["ANALYS-017", "ANALYS-016", "TRUST-004", "CHECK-001", "TRUST-001"],
+      "target_files": ["apps/portal/src/tpl/analysis/kinds/constant.ts", "tests/proof/analyses/constant.mjs"],
+      "new_files": ["apps/portal/src/tpl/analysis/kinds/constant.ts", "tests/proof/analyses/constant.mjs"],
       "read": ["apps/portal/src/tpl/trust/mayCompare.ts", "apps/portal/src/tpl/analysis/list.ts"],
       "uses": ["tool: typescript", "tool: playwright"],
       "acceptance_criteria_gherkin": [
@@ -11258,22 +11307,14 @@
         },
         {
           "id": "S-ANALYS-008-2",
-          "given": "a price index that ends in 2024",
-          "when": "the analysis runs",
-          "then": "2025 is left out and that is said",
+          "given": "a value that is not money, or a year without a price index",
+          "when": "the analysis is asked for",
+          "then": "it says what is left out or why it refuses",
           "examples": [
             {
               "input": "no index for 2025",
               "result": "\"2025 is left out: its price index is not published yet\""
-            }
-          ]
-        },
-        {
-          "id": "S-ANALYS-008-3",
-          "given": "unemployment",
-          "when": "it is chosen",
-          "then": "it is refused with the reason",
-          "examples": [
+            },
             {
               "input": "pct",
               "result": "\"Only for values in money\""
@@ -11283,28 +11324,19 @@
       ],
       "remove": [],
       "divide": [],
-      "started_by": ["packages/stats/src/index.ts", "apps/portal/src/tpl/analysis/list.ts"]
+      "started_by": ["apps/portal/src/tpl/analysis/list.ts"]
     },
     {
       "ticket_id": "ANALYS-009",
       "title": "What a change is made of",
       "release": 4,
-      "objective": "A new analysis splits the change of a total between two periods into the changes of its parts. It is offered only for figures whose parts add up; the parts must give the total within 0.5 percent, otherwise it is refused. Chart: bridge from the first to the last value.",
+      "objective": "A new analysis splits the change of a total between two periods into the changes of its parts. It is offered only for figures whose parts add up; the parts must give the total within 0.5 percent, otherwise it is refused. Chart: bridge from the first to the last value. The method is changeParts(parts, total, tolerance = 0.005) of @zohelo/stats; each part and the total are a pair of first and last value. It gives change and parts, or { share }, the sum of the parts divided by the total, at the end that misses more, when they do not fit.",
       "module": "Analyses",
       "feature": "More questions",
       "requirements": ["ANA-06"],
-      "depends_on": ["ANALYS-016", "TRUST-004", "CHECK-001", "TRUST-001"],
-      "target_files": [
-        "packages/stats/src/index.ts",
-        "packages/stats/src/parts/changeParts.ts",
-        "apps/portal/src/tpl/analysis/kinds/parts.ts",
-        "tests/proof/analyses/parts.mjs"
-      ],
-      "new_files": [
-        "packages/stats/src/parts/changeParts.ts",
-        "apps/portal/src/tpl/analysis/kinds/parts.ts",
-        "tests/proof/analyses/parts.mjs"
-      ],
+      "depends_on": ["ANALYS-017", "ANALYS-016", "TRUST-004", "CHECK-001", "TRUST-001"],
+      "target_files": ["apps/portal/src/tpl/analysis/kinds/parts.ts", "tests/proof/analyses/parts.mjs"],
+      "new_files": ["apps/portal/src/tpl/analysis/kinds/parts.ts", "tests/proof/analyses/parts.mjs"],
       "read": ["apps/portal/src/tpl/trust/mayCompare.ts", "apps/portal/src/tpl/analysis/list.ts"],
       "uses": ["tool: typescript", "tool: playwright"],
       "acceptance_criteria_gherkin": [
@@ -11322,22 +11354,14 @@
         },
         {
           "id": "S-ANALYS-009-2",
-          "given": "a rate",
-          "when": "it is chosen",
-          "then": "it is refused",
+          "given": "a rate, or parts that miss 4 percent of the total",
+          "when": "the analysis is asked for",
+          "then": "it says what is left out or why it refuses",
           "examples": [
             {
               "input": "unemployment by age",
               "result": "\"Rates do not add up\""
-            }
-          ]
-        },
-        {
-          "id": "S-ANALYS-009-3",
-          "given": "parts that miss 4 percent of the total",
-          "when": "the analysis runs",
-          "then": "it is refused with the size of the gap",
-          "examples": [
+            },
             {
               "input": "sum 96%",
               "result": "\"The parts give 96% of the total\""
@@ -11347,28 +11371,19 @@
       ],
       "remove": [],
       "divide": [],
-      "started_by": ["packages/stats/src/index.ts", "apps/portal/src/tpl/analysis/list.ts"]
+      "started_by": ["apps/portal/src/tpl/analysis/list.ts"]
     },
     {
       "ticket_id": "ANALYS-010",
       "title": "Similar regions",
       "release": 4,
-      "objective": "A new analysis finds the five voivodeships most like a chosen one: each named indicator is put on one scale (value minus mean, divided by the spread), and the distance is the root of the mean square difference. Start with five published indicators (unemployment, wage, share of old people, income, density, or the first five published ones); the reader can change them, at least three. The table shows the values behind the result.",
+      "objective": "A new analysis finds the five voivodeships most like a chosen one: each named indicator is put on one scale (value minus mean, divided by the spread), and the distance is the root of the mean square difference. Start with five published indicators (unemployment, wage, share of old people, income, density, or the first five published ones); the reader can change them, at least three. The table shows the values behind the result. The method is similar(units, chosen) of @zohelo/stats; units holds one row of values for each region. It gives order (unit, distance), the nearest first, and leftOut (unit, indicators) for rows with a missing value; null when the chosen row has one or when there are fewer than three indicators.",
       "module": "Analyses",
       "feature": "More questions",
       "requirements": ["ANA-07"],
-      "depends_on": ["ANALYS-016", "TRUST-004", "CHECK-001", "TRUST-001"],
-      "target_files": [
-        "packages/stats/src/index.ts",
-        "packages/stats/src/parts/similar.ts",
-        "apps/portal/src/tpl/analysis/kinds/similar.ts",
-        "tests/proof/analyses/similar.mjs"
-      ],
-      "new_files": [
-        "packages/stats/src/parts/similar.ts",
-        "apps/portal/src/tpl/analysis/kinds/similar.ts",
-        "tests/proof/analyses/similar.mjs"
-      ],
+      "depends_on": ["ANALYS-017", "ANALYS-016", "TRUST-004", "CHECK-001", "TRUST-001"],
+      "target_files": ["apps/portal/src/tpl/analysis/kinds/similar.ts", "tests/proof/analyses/similar.mjs"],
+      "new_files": ["apps/portal/src/tpl/analysis/kinds/similar.ts", "tests/proof/analyses/similar.mjs"],
       "read": ["apps/portal/src/tpl/trust/mayCompare.ts", "apps/portal/src/tpl/analysis/list.ts"],
       "uses": ["tool: typescript", "tool: playwright"],
       "acceptance_criteria_gherkin": [
@@ -11386,22 +11401,14 @@
         },
         {
           "id": "S-ANALYS-010-2",
-          "given": "a region without a value in one indicator",
-          "when": "the analysis runs",
-          "then": "it is left out and named",
+          "given": "a region without a value, or fewer than three indicators",
+          "when": "the analysis is asked for",
+          "then": "it says what is left out or why it refuses",
           "examples": [
             {
               "input": "PL-16 without wage",
               "result": "\"Left out: Opolskie (wage)\""
-            }
-          ]
-        },
-        {
-          "id": "S-ANALYS-010-3",
-          "given": "two indicators are chosen",
-          "when": "the analysis is asked for",
-          "then": "it asks for a third",
-          "examples": [
+            },
             {
               "input": "2",
               "result": "\"Choose at least three\""
@@ -11411,57 +11418,36 @@
       ],
       "remove": [],
       "divide": [],
-      "started_by": ["packages/stats/src/index.ts", "apps/portal/src/tpl/analysis/list.ts"]
+      "started_by": ["apps/portal/src/tpl/analysis/list.ts"]
     },
     {
       "ticket_id": "ANALYS-011",
       "title": "How unequal regions are",
       "release": 4,
-      "objective": "A new analysis gives one figure from 0 (all equal) to 1: the Gini coefficient over regions, weighted by population, for each year, and draws its history. Values must not be negative and at least 10 regions must have one. The caution says that it compares regions, not people.",
+      "objective": "A new analysis gives one figure from 0 (all equal) to 1: the Gini coefficient over regions, weighted by population, for each year, and draws its history. Values must not be negative and at least 10 regions must have one. The caution says that it compares regions, not people. The method is gini(values, weights) of @zohelo/stats: a number, or null for a negative value, a weight of zero or below or a sum of zero.",
       "module": "Analyses",
       "feature": "More questions",
       "requirements": ["ANA-08"],
-      "depends_on": ["ANALYS-016", "TRUST-004", "CHECK-001", "TRUST-001"],
-      "target_files": [
-        "packages/stats/src/index.ts",
-        "packages/stats/src/parts/gini.ts",
-        "apps/portal/src/tpl/analysis/kinds/unequal.ts",
-        "tests/proof/analyses/unequal.mjs"
-      ],
-      "new_files": [
-        "packages/stats/src/parts/gini.ts",
-        "apps/portal/src/tpl/analysis/kinds/unequal.ts",
-        "tests/proof/analyses/unequal.mjs"
-      ],
+      "depends_on": ["ANALYS-017", "ANALYS-016", "TRUST-004", "CHECK-001", "TRUST-001"],
+      "target_files": ["apps/portal/src/tpl/analysis/kinds/unequal.ts", "tests/proof/analyses/unequal.mjs"],
+      "new_files": ["apps/portal/src/tpl/analysis/kinds/unequal.ts", "tests/proof/analyses/unequal.mjs"],
       "read": ["apps/portal/src/tpl/trust/mayCompare.ts", "apps/portal/src/tpl/analysis/list.ts"],
       "uses": ["tool: typescript", "tool: playwright"],
       "acceptance_criteria_gherkin": [
         {
           "id": "S-ANALYS-011-1",
-          "given": "two regions of equal population with 0 and 10",
-          "when": "the figure is worked out",
-          "then": "it is 0.5",
+          "given": "all regions equal in 2015 and one region apart in 2025",
+          "when": "the analysis runs",
+          "then": "the history starts at 0 and rises",
           "examples": [
             {
-              "input": "0, 10; weights 1, 1",
-              "result": "0.5"
+              "input": "2015: 16 × 7",
+              "result": "0 in 2015, over 0 in 2025"
             }
           ]
         },
         {
           "id": "S-ANALYS-011-2",
-          "given": "all regions equal",
-          "when": "it is worked out",
-          "then": "it is 0",
-          "examples": [
-            {
-              "input": "16 × 7",
-              "result": "0"
-            }
-          ]
-        },
-        {
-          "id": "S-ANALYS-011-3",
           "given": "a year with 8 of 16 regions",
           "when": "the analysis runs",
           "then": "that year is left out and named",
@@ -11475,49 +11461,32 @@
       ],
       "remove": [],
       "divide": [],
-      "started_by": ["packages/stats/src/index.ts", "apps/portal/src/tpl/analysis/list.ts"]
+      "started_by": ["apps/portal/src/tpl/analysis/list.ts"]
     },
     {
       "ticket_id": "ANALYS-012",
       "title": "Before and after a date",
       "release": 4,
-      "objective": "A new analysis asks for a date and compares what happened with the forecast from the time before it, with its band. The sentence says how far the values lie outside the band. Always there: \"Other things that happened at the same time are not taken out.\" At least three whole years before and three periods after are needed.",
+      "objective": "A new analysis asks for a date and compares what happened with the forecast from the time before it, with its band. The sentence says how far the values lie outside the band. Always there: \"Other things that happened at the same time are not taken out.\" At least three whole years before and three periods after are needed. The method is beforeAfter(y, m, at) of @zohelo/stats; at is the position of the first value after the date. It gives expected, low and high (the 80 percent band) for each value after it, difference (mean of value minus expected), above and below (how many values lie outside the band); null for fewer than three whole years before or three values after. The page says \"outside the band\" when more than half of the values lie outside on one side.",
       "module": "Analyses",
       "feature": "More questions",
       "requirements": ["ANA-09"],
-      "depends_on": ["ANALYS-016", "TRUST-004", "CHECK-001", "TRUST-001"],
-      "target_files": [
-        "packages/stats/src/index.ts",
-        "packages/stats/src/parts/beforeAfter.ts",
-        "apps/portal/src/tpl/analysis/kinds/before-after.ts",
-        "tests/proof/analyses/before-after.mjs"
-      ],
-      "new_files": [
-        "packages/stats/src/parts/beforeAfter.ts",
-        "apps/portal/src/tpl/analysis/kinds/before-after.ts",
-        "tests/proof/analyses/before-after.mjs"
-      ],
+      "depends_on": ["ANALYS-017", "ANALYS-016", "TRUST-004", "CHECK-001", "TRUST-001"],
+      "target_files": ["apps/portal/src/tpl/analysis/kinds/before-after.ts", "tests/proof/analyses/before-after.mjs"],
+      "new_files": ["apps/portal/src/tpl/analysis/kinds/before-after.ts", "tests/proof/analyses/before-after.mjs"],
       "read": ["apps/portal/src/tpl/trust/mayCompare.ts", "apps/portal/src/tpl/analysis/list.ts"],
       "uses": ["tool: typescript", "tool: playwright"],
       "acceptance_criteria_gherkin": [
         {
           "id": "S-ANALYS-012-1",
-          "given": "a made series that rises by 1 a month and by 5 more after January 2024",
+          "given": "a made series that rises by 1 a month and by 5 more after January 2024, and the same series without the rise",
           "when": "the date January 2024 is chosen",
-          "then": "the difference is found",
+          "then": "the difference is found, and only then",
           "examples": [
             {
               "input": "shift +5",
               "result": "\"On average 5.0 above the earlier course, outside the band\""
-            }
-          ]
-        },
-        {
-          "id": "S-ANALYS-012-2",
-          "given": "a series that goes on as before",
-          "when": "a date is chosen",
-          "then": "no effect is claimed",
-          "examples": [
+            },
             {
               "input": "no shift",
               "result": "\"Within the band: no difference can be shown\""
@@ -11525,7 +11494,7 @@
           ]
         },
         {
-          "id": "S-ANALYS-012-3",
+          "id": "S-ANALYS-012-2",
           "given": "a date with two periods after it",
           "when": "it is chosen",
           "then": "it is refused",
@@ -11539,40 +11508,35 @@
       ],
       "remove": [],
       "divide": [],
-      "started_by": ["packages/stats/src/index.ts", "apps/portal/src/tpl/analysis/list.ts"]
+      "started_by": ["apps/portal/src/tpl/analysis/list.ts"]
     },
     {
       "ticket_id": "ANALYS-013",
       "title": "Two scenarios",
       "release": 4,
-      "objective": "A new analysis carries the last value on with two yearly rates that the reader sets, for up to 10 years. Both rates stand on the chart, and the words \"assumption, not a forecast\". Start: the average rate of the last 10 years, and half of it. The rates stand in the address.",
+      "objective": "A new analysis carries the last value on with two yearly rates that the reader sets, for up to 10 years. Both rates stand on the chart, and the words \"assumption, not a forecast\". Start: the average rate of the last 10 years, and half of it. The rates stand in the address. The method is scenario(last, rate, years, kind) of @zohelo/stats: the value after each year, by a growing rate (kind \"rate\", the start) or by points added (kind \"points\"); yearlyRate(first, last, years, kind) gives the average rate that the page starts with.",
       "module": "Analyses",
       "feature": "More questions",
       "requirements": ["ANA-10"],
-      "depends_on": ["ANALYS-016", "TRUST-004", "CHECK-001", "TRUST-001"],
-      "target_files": [
-        "packages/stats/src/index.ts",
-        "packages/stats/src/parts/scenario.ts",
-        "apps/portal/src/tpl/analysis/kinds/scenarios.ts",
-        "tests/proof/analyses/scenarios.mjs"
-      ],
-      "new_files": [
-        "packages/stats/src/parts/scenario.ts",
-        "apps/portal/src/tpl/analysis/kinds/scenarios.ts",
-        "tests/proof/analyses/scenarios.mjs"
-      ],
+      "depends_on": ["ANALYS-017", "ANALYS-016", "TRUST-004", "CHECK-001", "TRUST-001"],
+      "target_files": ["apps/portal/src/tpl/analysis/kinds/scenarios.ts", "tests/proof/analyses/scenarios.mjs"],
+      "new_files": ["apps/portal/src/tpl/analysis/kinds/scenarios.ts", "tests/proof/analyses/scenarios.mjs"],
       "read": ["apps/portal/src/tpl/trust/mayCompare.ts", "apps/portal/src/tpl/analysis/list.ts"],
       "uses": ["tool: typescript", "tool: playwright"],
       "acceptance_criteria_gherkin": [
         {
           "id": "S-ANALYS-013-1",
-          "given": "the value 100 and the rates 2 and 4 percent",
+          "given": "the value 100 and the rates 2 and 4 percent; a percentage of 2.9 and the rate 0.2 points",
           "when": "five years are asked for",
           "then": "both ends are right",
           "examples": [
             {
               "input": "100 × 1.02^5; 100 × 1.04^5",
               "result": "110.4 and 121.7"
+            },
+            {
+              "input": "unemployment 2.9%, +0.2 pp",
+              "result": "3.9% after 5 years"
             }
           ]
         },
@@ -11587,23 +11551,11 @@
               "result": "\"Between −20% and +20% a year\""
             }
           ]
-        },
-        {
-          "id": "S-ANALYS-013-3",
-          "given": "a percentage as the figure",
-          "when": "it is chosen",
-          "then": "the rates are points a year",
-          "examples": [
-            {
-              "input": "unemployment 2.9%, +0.2 pp",
-              "result": "3.9% after 5 years"
-            }
-          ]
         }
       ],
       "remove": [],
       "divide": [],
-      "started_by": ["packages/stats/src/index.ts", "apps/portal/src/tpl/analysis/list.ts"]
+      "started_by": ["apps/portal/src/tpl/analysis/list.ts"]
     },
     {
       "ticket_id": "COLL-012",
