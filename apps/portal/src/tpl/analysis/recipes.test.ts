@@ -86,7 +86,7 @@ describe("analysis recipes", () => {
     if (!holed.ok) throw new Error(holed.problem);
     expect(holed.cautions[0]).toMatch(/^Liczymy od okresu/);
   });
-  it("forecast: a range beyond what the indicator can be is explained beside the sentence", async () => {
+  it("forecast: forecast and range stay within what the indicator can be", async () => {
     const wage = await total("avg_wage");
     const rate = (from: number, kpi = "extreme_poverty", unit = "pct_population") =>
       analyseForecast(
@@ -97,16 +97,15 @@ describe("analysis recipes", () => {
         },
         ctx,
       );
-    const low = rate(1.2);
-    const high = rate(98.8);
-    const middle = rate(50);
-    const change = rate(1.2, "real_wage_growth", "pct");
-    if (!low.ok || !high.ok || !middle.ok || !change.ok) throw new Error("no answer");
-    expect(low.note).toMatch(/poniżej zera/);
-    expect(high.note).toMatch(/powyżej 100/);
-    expect(middle.note).toBeUndefined();
-    expect(change.note).toBeUndefined();
-    expect(rate(-3).ok).toBe(false);
+    const bounds = (r: ReturnType<typeof rate>) => {
+      if (!r.ok) throw new Error(r.problem);
+      const ys = (id: string) => r.cards[0]!.chart.series.find((s) => s.id === id)!.points.map((p) => p.y!);
+      return { lo: Math.min(...ys("lo")), hi: Math.max(...ys("hi")) };
+    };
+    expect(bounds(rate(1.2)).lo).toBe(0);
+    expect(bounds(rate(98.8)).hi).toBe(100);
+    // A change can be below zero, so it has no limits.
+    expect(bounds(rate(1.2, "real_wage_growth", "pct")).lo).toBeLessThan(0);
   });
   it("relationship: two walks that have nothing to do with each other get no link and no leader", async () => {
     const [a, b] = [await total("cpi_annual_rate"), await total("nbp_reference_rate")];
@@ -137,9 +136,7 @@ describe("analysis recipes", () => {
       if (!r.ok) throw new Error(r.problem);
       return r;
     };
-    const lines = pair(line(), line());
-    expect(lines.finding).toMatch(/nie da się stwierdzić związku/);
-    expect(lines.cautions.some((c) => /po prostu równo rosną/.test(c))).toBe(true);
+    expect(pair(line(), line()).finding).toMatch(/nie da się stwierdzić związku/);
     expect(pair(steady(), steady()).finding).toMatch(/nie da się stwierdzić związku/);
     const swing = wage.points.map(() => 8 * chance());
     expect(
@@ -148,6 +145,17 @@ describe("analysis recipes", () => {
         points((i) => 300 + i + 3 * swing[i]!),
       ).finding,
     ).toMatch(/związek silny/);
+  });
+  it("relationship: a short yearly series says that no link told is not no link", async () => {
+    const gdp = await total("gdp_per_capita_region");
+    let seed = 5;
+    const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5;
+    const points = () => gdp.points.slice(-15).map((p) => ({ ...p, value: 100 + 10 * chance() }));
+    const other = { ...gdp, kpi: { ...gdp.kpi, kpi_key: "other" } };
+    const r = analyseRelation({ ...gdp, points: points() }, { ...other, points: points() }, ctx);
+    if (!r.ok) throw new Error(r.problem);
+    expect(r.finding).toMatch(/nie da się stwierdzić związku/);
+    expect(r.cautions.some((c) => /krótki szereg roczny/.test(c))).toBe(true);
   });
   it("relationship: compares yearly changes and refuses mixed frequencies", async () => {
     const r = analyseRelation(await total("cpi_annual_rate"), await total("nbp_reference_rate"), ctx);

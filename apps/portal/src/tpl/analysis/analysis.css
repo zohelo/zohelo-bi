@@ -180,11 +180,6 @@
   margin: 0;
   max-width: 75ch;
 }
-.an-answer__note {
-  margin: 0 0 12px;
-  max-width: 72ch;
-  color: var(--ink);
-}
 .an-problem {
   display: flex;
   gap: 10px;

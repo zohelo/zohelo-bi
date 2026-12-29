@@ -1,7 +1,6 @@
 /**
- * The lowest and highest value an indicator can have. The forecast's range knows no limits, so it can reach values that
- * do not exist, such as a poverty rate below zero. This file goes away once the lab's statistics take a lower and an
- * upper limit.
+ * The lowest and highest value an indicator can have, given to the forecast so that neither it nor its range leaves
+ * them. The numbers alone don't show it.
  *
  * The unit of the catalogue decides where it can. "pct", "pct_gdp" and "mln_ncu" also carry changes and balances, which
  * can be negative, so for them the indicators are named one by one. An indicator that is not covered has no limits.

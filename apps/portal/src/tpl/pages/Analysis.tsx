@@ -156,7 +156,6 @@ function Result({ a, kpis, lang }: { a: Analysis; kpis: Kpi[]; lang: Lang }) {
         <h2 id="an-answer-h" className="an-answer__finding">
           {a.finding}
         </h2>
-        {a.note ? <p className="an-answer__note">{a.note}</p> : null}
         <dl className="an-facts">
           {a.facts.map((f) => (
             <div key={f.label} className="an-fact">

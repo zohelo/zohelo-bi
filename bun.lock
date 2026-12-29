@@ -55,13 +55,13 @@
     "packages/stats": {
       "name": "@zohelo/stats",
       "dependencies": {
-        "@rutkala-lab/parts": "github:rutkala-lab/spec-engine-template#69a4424db4dc780b78512387a1a1c70400cc67dd",
+        "@rutkala-lab/parts": "github:rutkala-lab/spec-engine-template#2b2011586a4b9afdaa21b690c8b91471efe42f72",
       },
     },
     "packages/visuals": {
       "name": "@zohelo/visuals",
       "dependencies": {
-        "@rutkala-lab/parts": "github:rutkala-lab/spec-engine-template#69a4424db4dc780b78512387a1a1c70400cc67dd",
+        "@rutkala-lab/parts": "github:rutkala-lab/spec-engine-template#2b2011586a4b9afdaa21b690c8b91471efe42f72",
       },
       "devDependencies": {
         "@types/react": "19.3.0",
@@ -351,7 +351,7 @@
 
     "@rollup/rollup-win32-x64-msvc": ["@rollup/rollup-win32-x64-msvc@4.65.1", "", { "os": "win32", "cpu": "x64" }, "sha512-+Y1Sd49cSDq60UOl8/U2HI0ebUvnSl/hDhMHQn+ouw17yb8fYwMWIazzJ4JFpSkjPE7sj5NTNSX9IoyEqcFfyQ=="],
 
-    "@rutkala-lab/parts": ["assembly-line@github:rutkala-lab/spec-engine-template#69a4424", { "peerDependencies": { "react": ">=19" }, "optionalPeers": ["react"] }, "rutkala-lab-spec-engine-template-69a4424", "sha512-O7GEbF+1X0A10ERfYeB23wC7FyB667k6lHxLtloqkp98YB2S/UdcTpujO4fMTtEIfIQNfudYKGYR1NWhKuyoGg=="],
+    "@rutkala-lab/parts": ["assembly-line@github:rutkala-lab/spec-engine-template#2b20115", { "peerDependencies": { "react": ">=19" }, "optionalPeers": ["react"] }, "rutkala-lab-spec-engine-template-2b20115", "sha512-Y7jQIUPhTPYtZWlPF7DA6gEoEheDl9WyBj5ShSZMjJWUSMtzAaQsQjePUdLQ+vWVdpec1mN19LutA1BgGwPMiQ=="],
 
     "@sindresorhus/is": ["@sindresorhus/is@7.2.0", "", {}, "sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw=="],
 

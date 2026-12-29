@@ -99,7 +99,6 @@ export type Analysis =
   | {
       ok: true;
       finding: string;
-      /** Stands directly under the finding. */ note?: string;
       cards: AnalysisCard[];
       facts: Fact[];
       cautions: string[];
@@ -470,15 +469,14 @@ function positionOf(period: string): number {
 
 // ---------- 3. forecast
 
-const Z80 = 1.2816;
-
 export function analyseForecast(input: SeriesInput, ctx: Ctx): Analysis {
   const { cat, lang } = ctx;
   const pl = lang === "pl";
   const c = unbroken(clean(input.points));
   const m = SEASON[input.kpi.frequency];
   const h = m === 1 ? 3 : m;
-  const f = forecast(c.values, m, h);
+  const limits = limitsOf(input.kpi);
+  const f = forecast(c.values, m, h, limits);
   if (!f)
     return {
       ok: false,
@@ -492,8 +490,8 @@ export function analyseForecast(input: SeriesInput, ctx: Ctx): Analysis {
   const future: string[] = [];
   let p = c.periods.at(-1)!;
   for (let k = 0; k < h; k++) future.push((p = nextPeriod(p)));
-  const lo = f.forecast.mean.map((v, i) => v - Z80 * f.forecast.sd[i]!);
-  const hi = f.forecast.mean.map((v, i) => v + Z80 * f.forecast.sd[i]!);
+  const lo = f.forecast.low;
+  const hi = f.forecast.high;
   const end = h - 1;
   // Counted from the last figure, not from today: some indicators end years ago.
   const horizon =
@@ -509,32 +507,6 @@ export function analyseForecast(input: SeriesInput, ctx: Ctx): Analysis {
   const finding = pl
     ? `${name}: ${horizon.toLowerCase()} (${fmtPeriod(future[end]!, lang)}) około ${val(f.forecast.mean[end]!)}, w około ${of10} przypadkach na 10 między ${val(lo[end]!)} a ${val(hi[end]!)}`
     : `${name}: ${horizon.toLowerCase()} (${fmtPeriod(future[end]!, lang)}) about ${val(f.forecast.mean[end]!)}, in about ${of10} cases out of 10 between ${val(lo[end]!)} and ${val(hi[end]!)}`;
-  const limits = limitsOf(input.kpi);
-  if (f.forecast.mean.some((v) => v < limits.min || v > limits.max))
-    return {
-      ok: false,
-      problem: pl
-        ? "Brak prognozy: metoda daje tu wartość, której ten wskaźnik nie może mieć."
-        : "No forecast: the method gives a value here that this indicator cannot have.",
-    };
-  const below = lo.some((v) => v < limits.min);
-  const above = hi.some((v) => v > limits.max);
-  const notes = [
-    ...(below
-      ? [
-          pl
-            ? "Przedział sięga poniżej zera, a ten wskaźnik nie może być ujemny. Oznacza to tylko, że możliwe są wartości bliskie zera."
-            : "The range reaches below zero, but this indicator cannot be negative. It only means that values close to zero are possible.",
-        ]
-      : []),
-    ...(above
-      ? [
-          pl
-            ? "Przedział sięga powyżej 100, a ten wskaźnik nie może przekroczyć 100. Oznacza to tylko, że możliwe są wartości bliskie 100."
-            : "The range reaches above 100, but this indicator cannot exceed 100. It only means that values close to 100 are possible.",
-        ]
-      : []),
-  ];
   const smoothing = f.forecast.method === "smoothing";
   const bt = f.backtest;
   const skill = bt.mae.smoothing !== null && bt.mae.naive !== null && bt.mae.naive > 0 ? (1 - bt.mae.smoothing / bt.mae.naive) * 100 : null;
@@ -630,7 +602,6 @@ export function analyseForecast(input: SeriesInput, ctx: Ctx): Analysis {
   ];
   return {
     ok: true,
-    ...(notes.length ? { note: notes.join(" ") } : {}),
     finding,
     cards: [
       {
@@ -660,9 +631,15 @@ export function analyseForecast(input: SeriesInput, ctx: Ctx): Analysis {
         ? "Prognoza przedłuża dotychczasowy wzorzec. Nie zna decyzji, kryzysów ani zmian metodologii, a przedział zakłada, że przyszłe wahania będą takie jak dawne. Gdy wzrost sam się napędza, wartość wypada poza przedział nawet w co czwartym przypadku."
         : "The forecast extends the pattern so far. It knows nothing of decisions, crises or changes of method, and the interval assumes future swings like past ones. Where growth feeds on itself, the value falls outside the interval in up to one case out of four.",
     ],
-    method: pl
-      ? "Dwie metody konkurują na przeszłości tego szeregu: wygładzanie wykładnicze (poziom, tłumiony trend i sezon, parametry dobrane tak, by błąd o jeden okres naprzód był najmniejszy) oraz metoda naiwna „tak jak rok wcześniej”. Każdą uruchamiamy z kilku wcześniejszych punktów i porównujemy z tym, co się naprawdę stało; wygrywa mniejszy średni błąd, a przy remisie prostsza. Przedział wynika z rozrzutu dawnych błędów, rośnie z horyzontem i jest szerszy dla krótkich szeregów. Ma mieścić 80% późniejszych wartości. Na szeregach próbnych mieścił 79 do 92%, a tam, gdzie wzrost sam się napędza, 74 do 84%. Na danych tego portalu, w prognozach z końca każdego roku od lat 60., mieścił 81% wartości miesięcznych i kwartalnych oraz 75% rocznych (71% w trzecim roku), a w prognozach z lat kryzysu (koniec 2007, 2008 i 2019–2021) tylko około 60%."
-      : "Two methods compete on this series' own past: exponential smoothing (level, damped trend and season, parameters chosen for the smallest one-step error) and the naive “same as a year earlier”. Each is run from several earlier points and compared with what really happened; the smaller average error wins and a tie goes to the simpler. The interval comes from the spread of past errors, widens with the horizon and is wider for short series. It aims to hold 80% of later values. On made-up series it held 79 to 92%, and 74 to 84% where growth feeds on itself. On the data of this portal, in forecasts made at the end of every year since the 1960s, it held 81% of monthly and quarterly values and 75% of yearly ones (71% in the third year), but only about 60% in forecasts from years of crisis (the end of 2007, 2008 and 2019–2021).",
+    method:
+      (pl
+        ? "Dwie metody konkurują na przeszłości tego szeregu: wygładzanie wykładnicze (poziom, tłumiony trend i sezon, parametry dobrane tak, by błąd o jeden okres naprzód był najmniejszy) oraz metoda naiwna „tak jak rok wcześniej”. Każdą uruchamiamy z kilku wcześniejszych punktów i porównujemy z tym, co się naprawdę stało; wygrywa mniejszy średni błąd, a przy remisie prostsza. Przedział wynika z rozrzutu dawnych błędów, rośnie z horyzontem i jest szerszy dla krótkich szeregów. Ma mieścić 80% późniejszych wartości. Na szeregach próbnych mieścił 79 do 92%, a tam, gdzie wzrost sam się napędza, 74 do 84%. Na danych tego portalu, w prognozach z końca każdego roku od lat 60., mieścił 81% wartości miesięcznych i kwartalnych oraz 75% rocznych (71% w trzecim roku), a w prognozach z lat kryzysu (koniec 2007, 2008 i 2019–2021) tylko około 60%."
+        : "Two methods compete on this series' own past: exponential smoothing (level, damped trend and season, parameters chosen for the smallest one-step error) and the naive “same as a year earlier”. Each is run from several earlier points and compared with what really happened; the smaller average error wins and a tie goes to the simpler. The interval comes from the spread of past errors, widens with the horizon and is wider for short series. It aims to hold 80% of later values. On made-up series it held 79 to 92%, and 74 to 84% where growth feeds on itself. On the data of this portal, in forecasts made at the end of every year since the 1960s, it held 81% of monthly and quarterly values and 75% of yearly ones (71% in the third year), but only about 60% in forecasts from years of crisis (the end of 2007, 2008 and 2019–2021).") +
+      (Number.isFinite(limits.min)
+        ? pl
+          ? " Prognoza i przedział nie wychodzą poza wartości, które ten wskaźnik może mieć."
+          : " Forecast and interval stay within the values this indicator can have."
+        : ""),
   };
 }
 
@@ -745,33 +722,11 @@ export function analyseRelation(a: SeriesInput, b: SeriesInput, ctx: Ctx): Analy
   const maxLag = m === 12 ? 12 : m === 4 ? 4 : 2;
   const cc = crossCorrelation(da, db, maxLag);
   const best = cc.reduce((x, y) => (Math.abs(y.r) > Math.abs(x.r) ? y : x), { lag: 0, ...c0 });
-  // Two amounts that both grow along a straight line have growth rates that both fall, so in per cent they look linked
-  // although nothing connects them. Growth by a steady per cent does the same to plain changes. A link has to show in both.
-  const bothAmounts = [a, b].every((s) => !CHANGES.has(s.kpi.kpi_key)) && !ua.isRate && !ub.isRate;
-  const plain = bothAmounts
-    ? crossCorrelation(
-        ...([aAt, bAt].map((at) =>
-          comparable(
-            periods.map((p) => at.get(p) ?? null),
-            m,
-            "rate",
-          ),
-        ) as [(number | null)[], (number | null)[]]),
-        maxLag,
-      )
-    : null;
-  /** p of a shift: for two amounts the weaker proof of the two, and none when they point in opposite directions. */
-  const proof = (lag: number, r: number, p: number) => {
-    if (!plain) return p;
-    const other = plain.find((x) => x.lag === lag);
-    return other && other.r * r > 0 ? Math.max(p, other.p) : 1;
-  };
-  const p0 = proof(0, c0.r, c0.p);
-  const together = p0 < 0.05;
+  const together = c0.p < 0.05;
   // The strongest of many shifts is often strong by chance, so its p counts once for every shift tried. A shift that is
   // hardly stronger than the same period does not make a leader, and neither do fewer than 15 pairs: below that the lab's
   // rules cannot estimate how much neighbouring periods resemble each other.
-  const bestP = Math.min(1, proof(best.lag, best.r, best.p) * cc.length);
+  const bestP = Math.min(1, best.p * cc.length);
   const leads = best.lag !== 0 && best.n >= 15 && bestP < 0.05 && (!together || Math.abs(best.r) - Math.abs(c0.r) > 0.1);
   const linked = together || leads;
   const na = kpiName(a.kpi, lang);
@@ -882,7 +837,7 @@ export function analyseRelation(a: SeriesInput, b: SeriesInput, ctx: Ctx): Analy
               ? "nie da się stwierdzić"
               : "cannot be told",
       },
-      { label: pl ? "Pewność związku" : "Confidence in the link", value: sureness(leads ? bestP : p0, pl) },
+      { label: pl ? "Pewność związku" : "Confidence in the link", value: sureness(leads ? bestP : c0.p, pl) },
       {
         label: pl ? "Wspólny okres" : "Common period",
         value: `${fmtPeriod(pairs[0]!.p, lang)}–${fmtPeriod(pairs.at(-1)!.p, lang)} · ${pairs.length}`,
@@ -896,11 +851,12 @@ export function analyseRelation(a: SeriesInput, b: SeriesInput, ctx: Ctx): Analy
               ? "To nie dowód, że związku nie ma. Danych jest za mało albo związek jest za słaby, by odróżnić go od przypadku."
               : "This does not prove that there is no link. There are too few data, or the link is too weak, to tell it from chance.",
           ]),
-      ...(!linked && c0.p < 0.05
+      // By the lab's figures (stats/RULES.md, section 6) 15 yearly values show a link of 0.7 in a third of cases.
+      ...(!linked && m === 1 && pairs.length < 25
         ? [
             pl
-              ? "Zmiany w procentach wyglądają na powiązane, ale zmiany w liczbach tego nie potwierdzają. Tak bywa, gdy oba wskaźniki po prostu równo rosną."
-              : "The changes in per cent look linked, but the changes in amounts do not confirm it. This happens when both indicators simply grow steadily.",
+              ? "To krótki szereg roczny: przy 15 latach nawet dość silny związek (korelacja 0,7) udaje się wykryć tylko mniej więcej w 1 przypadku na 3. „Nie da się stwierdzić” nie znaczy więc, że związku nie ma."
+              : "This is a short yearly series: with 15 years even a fairly strong link (correlation 0.7) is found only in about 1 case out of 3. So “no link can be told” does not mean there is none.",
           ]
         : []),
       pl
@@ -922,8 +878,8 @@ export function analyseRelation(a: SeriesInput, b: SeriesInput, ctx: Ctx): Analy
         : []),
     ],
     method: pl
-      ? "Porównujemy zmiany rok do roku (dla poziomów w procentach, dla stóp w punktach procentowych), a nie same wartości: dwa rosnące szeregi zawsze wyglądają na powiązane, nawet gdy nic ich nie łączy, a zmiana roczna usuwa też sezon. Wskaźnik, który sam jest zmianą, na przykład inflacja, bierzemy bez przeliczania. Korelacja Pearsona od −1 do 1; przesunięcie w czasie sprawdza, czy zmiany jednego wskaźnika pojawiają się wcześniej niż drugiego. Zmiany roczne w sąsiednich okresach są do siebie podobne, więc liczymy je jako mniej niezależnych obserwacji. Związek nazywamy dopiero wtedy, gdy przypadek dałby tak silną korelację rzadziej niż w 5 przypadkach na 100, a wyprzedzanie tylko wtedy, gdy zostaje to prawdą po uwzględnieniu wszystkich sprawdzonych przesunięć. Dla dwóch wielkości, na przykład dwóch kwot, związek musi być widoczny i w zmianach w procentach, i w zmianach w liczbach: inaczej sam równy wzrost obu wyglądałoby na związek."
-      : "We compare year-on-year changes (per cent for levels, percentage points for rates), not the values themselves: two rising series always look linked even when nothing connects them, and the yearly change also removes the season. An indicator that is a change already, such as inflation, is taken as it is. Pearson correlation runs from −1 to 1; the shift in time checks whether the changes of one indicator come before the other's. Yearly changes in neighbouring periods resemble each other, so they count as fewer independent observations. We name a link only when chance would give so strong a correlation in fewer than 5 cases out of 100, and a leader only when that still holds after counting every shift we tried. For two amounts, such as two sums of money, the link has to show both in the changes in per cent and in the plain changes: otherwise steady growth of both would look like a link.",
+      ? "Porównujemy zmiany rok do roku (dla poziomów w procentach, dla stóp w punktach procentowych), a nie same wartości: dwa rosnące szeregi zawsze wyglądają na powiązane, nawet gdy nic ich nie łączy, a zmiana roczna usuwa też sezon. Wskaźnik, który sam jest zmianą, na przykład inflacja, bierzemy bez przeliczania. Korelacja Pearsona od −1 do 1; przesunięcie w czasie sprawdza, czy zmiany jednego wskaźnika pojawiają się wcześniej niż drugiego. Zmiany roczne w sąsiednich okresach są do siebie podobne, więc liczymy je jako mniej niezależnych obserwacji. Związek nazywamy dopiero wtedy, gdy przypadek dałby tak silną korelację rzadziej niż w 5 przypadkach na 100, a wyprzedzanie tylko wtedy, gdy zostaje to prawdą po uwzględnieniu wszystkich sprawdzonych przesunięć. Dwa szeregi, które tylko razem rosną, zwalniają lub spadają, też wyglądają na powiązane. Dlatego związek musi być widoczny również w krokach z okresu na okres, po odjęciu ich gładkiego przebiegu."
+      : "We compare year-on-year changes (per cent for levels, percentage points for rates), not the values themselves: two rising series always look linked even when nothing connects them, and the yearly change also removes the season. An indicator that is a change already, such as inflation, is taken as it is. Pearson correlation runs from −1 to 1; the shift in time checks whether the changes of one indicator come before the other's. Yearly changes in neighbouring periods resemble each other, so they count as fewer independent observations. We name a link only when chance would give so strong a correlation in fewer than 5 cases out of 100, and a leader only when that still holds after counting every shift we tried. Two series that only grow, slow down or fall together look linked as well. So the link also has to show in the steps from one period to the next, with their smooth course taken away.",
   };
 }
 

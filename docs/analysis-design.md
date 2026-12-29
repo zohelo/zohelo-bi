@@ -29,8 +29,9 @@ wysoka". The method is named only in "Jak to policzono".
 | Two indicators are compared on year-on-year changes, never on levels; one that is a change already (inflation, GDP growth) is taken as it is. | Two rising series always correlate; the yearly change also removes the season. |
 | A forecast model must beat "same as a year ago" on the series' own past, or the naive method is used. A tie goes to the simpler. | A model is never preferred to common sense without earning it; the reader sees the past error. |
 | Every forecast shows an interval and the error it made in past tests. | A single number invites false precision. |
+| Forecast and interval stay within what the indicator can be (`limits.ts`). | A poverty rate below zero does not exist. |
 | Seasonality refuses annual data; convergence refuses fewer than five regions or five years; every recipe has a minimum history. | Refusing with a reason is better than a wrong number. |
-| Correlation always carries "nie oznacza przyczyny"; a link is named only at p below 0.05 (neighbouring periods count as fewer observations), a leader only when p times the number of shifts tried is below 0.05, with 15 pairs or more, and clearly stronger than the same-period link. Else: "nie da się stwierdzić". | The two most common misreadings. |
+| Correlation always carries "nie oznacza przyczyny"; a link is named only at p below 0.05 (neighbouring periods count as fewer observations), a leader only when p times the number of shifts tried is below 0.05, with 15 pairs or more, and clearly stronger than the same-period link. The link also has to show in the steps from one period to the next, so series that only grow or slow down together get none. Else: "nie da się stwierdzić"; for a yearly series of under 25 pairs the page adds that most such links stay unseen. | The two most common misreadings. |
 
 ## What is built (version 1)
 
