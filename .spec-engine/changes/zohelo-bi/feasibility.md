@@ -16,11 +16,11 @@ Part of step 6 of the design order. For each feature of the [specification](01_S
 - Trust in a number: Nothing mixed in silence | build | the rules are ours (ADR-5); no library decides what may be compared
 - Trust in a number: Numbers in the reader's language | build | exists, on the number and date functions of the browser
 - Trust in a number: What is not published | build | our own rule
-- Charts: One library of charts | build | exists with 48 types, tables and keyboard; another library would lose them (ADR-20)
-- Charts: Readable everywhere | build | part of the own library
-- Charts: No wrong charts | build | part of the own library
+- Charts: One library of charts | reuse spec-engine-template | our library with 48 types, tables and keyboard stands in the lab since 29 December 2026 (ADR-20)
+- Charts: Readable everywhere | reuse spec-engine-template | part of the shared library; the colours are ours
+- Charts: No wrong charts | build | the rules for maps, units and the number of lines are ours; the drawing is the shared library
 - Charts: Maps | take Borders of the state register (PRG) | the borders of counties are public and official; the drawing is built | terms to be read before use (ADR-14) | none | https://www.geoportal.gov.pl
-- Charts: One level down | build | part of the own library
+- Charts: One level down | reuse spec-engine-template | the menu of a mark is part of the shared library; the steps are worked out here
 - Frame and search: Frame of every page | build | exists
 - Frame and search: One box | build | exists; some hundred entries need no search service
 - Frame and search: Two languages | build | exists

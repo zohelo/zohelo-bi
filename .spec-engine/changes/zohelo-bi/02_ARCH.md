@@ -140,7 +140,7 @@ Core parts depend only on core parts. `~` stands for `apps/portal/src/tpl`. The 
 | :--- | :--- | :--- | :--- |
 | Published data | the one entry for figures, the form, last good answer, sample files | `apps/portal/src/data`, `apps/portal/server`, `apps/portal/functions/api`, `packages/semantic` | `apps/portal/src/data/parts`, `apps/portal/server/parts` |
 | Trust in a number | words and marks beside a figure, what may be compared, what waits for data | `~/format.ts`, `~/polarity.ts`, `~/ui/KpiCard.tsx` | `~/trust` |
-| Charts | chart library, maps, card, copy and workbook writer | `packages/visuals`, `~/chartData.ts`, `~/ui/copy.ts`, `packages/semantic/src/xlsx.ts` | `packages/visuals/src/z/parts`, `packages/visuals/src/maps`, `~/cards` |
+| Charts | the shared chart library of the lab with our map, words and rules (ADR-20), card, copy and workbook writer | `packages/visuals`, `~/chartData.ts`, `~/ui/copy.ts`, `packages/semantic/src/xlsx.ts` | `packages/visuals/src/parts`, `packages/visuals/src/maps`, `~/cards` |
 | Frame and search | menu, header, addresses, languages, search, fences for faults | `~/shell`, `~/routes.ts`, `apps/portal/src/lang.ts` | `~/parts`, `~/faults`, `~/shell/css` |
 | Look and accessibility | tokens, parts of the look, template | `packages/design-template`, `~/ui/blocks.tsx`, `ops/a11y*` | `~/ui/look` |
 | Access and security | sign-in, rules for the browser, packages | `ops/ensure-platform.ts`, `apps/portal/public/_headers` | `ops/access`, `~/access`, `apps/portal/functions/_middleware.ts`, `apps/portal/public/_routes.json`, `docs/security-review.md`, `ops/daily/sign-ins.ts`, `apps/portal/public/licences.txt` |
@@ -157,7 +157,7 @@ A module may use every core part and the modules named here. No core part may us
 | Dashboards | `dashboards`, `~/dashboard`, `packages/semantic/src/dashboardsV3.ts` | `~/dashboard/parts`, `packages/semantic/src/dashboards`, `ops/daily/coverage.ts` | Explorer, Personal layer, Excel and PowerPoint, Collections |
 | Explorer | `~/explore`, `~/pages/Explore.tsx` | `~/explore/parts`, `~/explore/page.tsx`, `~/explore/hints.yaml` | Question box, Excel and PowerPoint, Collections |
 | Question box | `~/ai` | `~/ai/parts` | Dashboards, Explorer, Guide |
-| Analyses | `packages/stats`, `~/analysis`, `~/pages/Analysis.tsx` | `packages/stats/src/parts`, `~/analysis/parts`, `~/analysis/kinds` | Explorer, Collections, Excel and PowerPoint |
+| Analyses | `packages/stats`, `~/analysis`, `~/pages/Analysis.tsx` | `~/analysis/parts`, `~/analysis/kinds` | Explorer, Collections, Excel and PowerPoint |
 | Excel, PowerPoint and pictures | `~/ui/pptx.ts`, `~/explore/exportView.ts` | `~/office` | Explorer |
 | Collections and saved views | `apps/portal/src/collections.ts`, `~/pages/Collection.tsx` | `~/collections` | Excel and PowerPoint, Explorer, Dashboards |
 | Personal layer | `~/personal.ts`, `~/pages/ForYou.tsx` | `~/foryou` | Home, Dashboards, Explorer, Collections, Catalogue |
@@ -202,9 +202,9 @@ Found by the border check of the framework on all tracked files, 27 Dec 2026.
 | `~/pages/Dashboards.tsx` (2) | reads topics and the style of the home page | hot indicators come as a list from Published data; the style moves to Look | 2 |
 
 ### 5.5 Files over 500 lines
-A list of samples or texts does not count (MNT-01): `dummyCatalog.ts`, `samples*.ts`, `chartKinds.ts` stay. Each of the others is divided by an issue of its own that changes no behaviour, before the first issue that changes it:
-`looks.ts` (2,097), `explore3.css` (1,745), `shell.css` (1,725), `guide.css` (1,669), `view.ts` (1,419), `library.ts` (1,261), `home.css` (1,161), `drawMore.tsx` (1,030), `Wells.tsx` (1,013), `table.tsx` (988), `Explore.tsx` (984), `explore.css` (942), `intent.ts` (926),
-`build.ts` (911), `drawOther.tsx` (872), `recipes.ts` (865), `drawTime.tsx` (809), `Indicator.tsx` (771), `exploreState.ts` (619), `zt.css` (619), `dashboardsV3.ts` (595), `ComponentsPage.tsx` (581), `drawBars.tsx` (565), `FieldList.tsx` (545), `Collection.tsx` (543), `ForYou.tsx` (511).
+A list of samples or texts does not count (MNT-01): `dummyCatalog.ts`, `chartKinds.ts` stay. Each of the others is divided by an issue of its own that changes no behaviour, before the first issue that changes it:
+`looks.ts` (2,097), `explore3.css` (1,745), `shell.css` (1,725), `guide.css` (1,669), `view.ts` (1,419), `home.css` (1,161), `Wells.tsx` (1,013), `Explore.tsx` (984), `explore.css` (942), `intent.ts` (926),
+`build.ts` (911), `recipes.ts` (865), `Indicator.tsx` (771), `exploreState.ts` (619), `zt.css` (619), `dashboardsV3.ts` (595), `ComponentsPage.tsx` (581), `FieldList.tsx` (545), `Collection.tsx` (543), `ForYou.tsx` (511).
 
 ### 5.6 Places for new things
 
@@ -446,7 +446,7 @@ The architect decided these; the owner can overrule any of them. Accepted ones a
 - **Why.** History stays readable, and the next deploy brings the repair.
 
 ### ADR-12 Season with STL
-- **Decision.** `packages/stats` gets the season-trend method STL in its robust form in place of the classical one; the forecast keeps its method and its comparison with the simple one.
+- **Decision.** The statistics of the lab, which `packages/stats` hands out, get the season-trend method STL in its robust form in place of the classical one; the forecast keeps its method and its comparison with the simple one.
 - **Why.** The research (R-128, R-129) names it as the method that a single unusual value does not upset. It is textbook mathematics and needs no package.
 - **Not proven.** On our series; the first issue compares both on stored series with a known season.
 
@@ -456,7 +456,7 @@ The architect decided these; the owner can overrule any of them. Accepted ones a
 - **Why.** Each can be checked by hand, and each has a sentence that says what it does not prove.
 
 ### ADR-14 Counties: names from the files, borders from the state register
-- **Decision.** Search and choice use the names in the published files. Borders come once from the state register of borders (PRG at geoportal.gov.pl), made simple, one file per voivodeship, loaded only when a map of counties is shown.
+- **Decision.** Search and choice use the names in the published files. Borders come once from the state register of borders (PRG at geoportal.gov.pl), made simple, one file per voivodeship, loaded only when a map of counties is shown. The files stand in the chart library of the lab, beside its map of Poland.
 - **Not checked.** The terms of the register and the size after simplifying. The issue starts with both, and stops when the terms do not allow it.
 
 ### ADR-15 Collections travel as a file or inside a link
@@ -480,6 +480,7 @@ The architect decided these; the owner can overrule any of them. Accepted ones a
 
 ### ADR-20 The tools stay
 - **Decision.** React, Vite, TypeScript, our own chart library, Cloudflare Pages, GitHub Actions. No chart library from outside, no database, no state library.
+- **Changed on 29 December 2026.** Our chart library moved to the lab, where all products of the owner can use it: [`charts/` in rutkala-lab/spec-engine-template](https://github.com/rutkala-lab/spec-engine-template/tree/main/charts), as the package `@rutkala-lab/parts` at the commit named in `packages/visuals/package.json`. What every product can use is built there, and an issue here raises the commit. What belongs to zohelo stays in `packages/visuals`: the map and names, which lines are kept, which map fits a figure.
 - **Why.** No requirement needs another one, and 48 types of charts with tables exist.
 
 ### ADR-21 Sessions and the record of sign-ins stay with Cloudflare Access
