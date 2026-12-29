@@ -29,7 +29,7 @@ jobs:
           fetch-depth: 0 # the safety check reads the commits of the pull request
           persist-credentials: false
       - name: Repository safety (pinned actions, Dependabot, security policy, keys in the commits)
-        uses: rutkala-lab/spec-engine-template/safety/check@2197c4e69c2e68eb4f565010d848643713b3b63d # v1.0.0 of the safety set
+        uses: rutkala-lab/spec-engine-template/safety/check@5050aaae054d8d641d4d9f0838452f0ff20f7e17 # v1.0.0 of the safety set
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.2
