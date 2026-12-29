@@ -7,7 +7,7 @@
     "./samples": "./src/samples.ts"
   },
   "dependencies": {
-    "@rutkala-lab/parts": "github:rutkala-lab/spec-engine-template#fc1120c0809ebe0090fa0d12a68855b7dabd3de6"
+    "@rutkala-lab/parts": "github:rutkala-lab/spec-engine-template#c1577c5239bdfd521c32f6ee87af78081f1d92c7"
   },
   "peerDependencies": {
     "react": "19.3.1"
