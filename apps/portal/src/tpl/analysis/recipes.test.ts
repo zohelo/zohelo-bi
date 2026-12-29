@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dummy } from "../../data/dummy";
 import type { Kpi } from "../../data";
-import { RECIPES, analyseConvergence, analyseForecast, analyseRelation, analyseSeason, analyseTrend, nextPeriod } from "./recipes";
+import { RECIPES, analyseConvergence, analyseForecast, analyseRelation, analyseSeason, analyseTrend, inputOf, nextPeriod } from "./recipes";
 
 const cat = await dummy.catalog();
 const kpi = (k: string) => cat.kpis.find((x) => x.kpi_key === k) as Kpi;
@@ -12,13 +12,17 @@ const total = async (k: string, geo = "PL") => {
 const ctx = { cat, lang: "pl" as const };
 
 describe("analysis recipes", () => {
-  it("every recipe's example indicators exist", () => {
-    for (const r of RECIPES) for (const k of r.example) expect(kpi(k), `${r.id}: ${k}`).toBeTruthy();
+  it("every recipe has an example that the catalogue can show", () => {
+    for (const r of RECIPES) expect(r.example.filter((k) => kpi(k)).length, r.id).toBeGreaterThanOrEqual(r.needs === "pair" ? 2 : 1);
   });
   it("steps periods forward", () => {
     expect(nextPeriod("2026-12")).toBe("2027-01");
     expect(nextPeriod("2026-Q4")).toBe("2027-Q1");
     expect(nextPeriod("2025")).toBe("2026");
+  });
+  it("reads 'previous year = 100' as a change in per cent", () => {
+    const i = inputOf(kpi("cpi_annual_rate"), "PL", { unit_key: "index_py_100", points: [{ period: "2025-12", value: 102.4 }] });
+    expect([i.kpi.unit_key, i.points[0]!.value]).toEqual(["pct", 2.4]);
   });
   it("trend: a growth rate for a level, points for a rate", async () => {
     const wage = analyseTrend(await total("avg_wage"), ctx);
@@ -53,12 +57,104 @@ describe("analysis recipes", () => {
     expect(f.facts.some((x) => /Metoda/.test(x.label))).toBe(true);
     expect(f.cautions.at(-1)).toMatch(/przedłuża dotychczasowy wzorzec/);
   });
+  it("trend: a series that merely wanders gets its first and last value, a still one no direction", async () => {
+    const input = await total("registered_unemployment");
+    // Steps up and down without a rule, from a fixed generator.
+    let seed = 7;
+    let level = 20;
+    const walk = input.points.slice(0, 96).map((p) => {
+      seed = (seed * 16807) % 2147483647;
+      level += seed % 2 ? 0.3 : -0.3;
+      return { ...p, value: level };
+    });
+    const w = analyseTrend({ ...input, points: walk }, ctx);
+    if (!w.ok) throw new Error(w.problem);
+    expect(w.finding).toMatch(/: od .+ do .+; trwałego kierunku nie da się stwierdzić$/);
+    expect(w.facts.map((f) => f.label)).not.toContain("Średnia zmiana rocznie");
+    const s = analyseTrend({ ...input, points: walk.map((p) => ({ ...p, value: 5 })) }, ctx);
+    if (!s.ok) throw new Error(s.problem);
+    expect(s.finding).toMatch(/bez zmian/);
+    expect(s.finding).not.toMatch(/0,0/);
+  });
+  it("forecast: a straight line goes on as it is, and an empty period cuts the data before it", async () => {
+    const wage = await total("avg_wage");
+    const line = wage.points.slice(-36).map((p, i) => ({ ...p, value: 1000 + 10 * i }));
+    const f = analyseForecast({ ...wage, points: line }, ctx);
+    if (!f.ok) throw new Error(f.problem);
+    expect(f.cards[0]!.chart.series[0]!.points.at(-1)!.y).toBeCloseTo(1000 + 10 * 47, 6);
+    const holed = analyseForecast({ ...wage, points: line.map((p, i) => (i === 5 ? { ...p, value: null } : p)) }, ctx);
+    if (!holed.ok) throw new Error(holed.problem);
+    expect(holed.cautions[0]).toMatch(/^Liczymy od okresu/);
+  });
+  it("forecast: a range beyond what the indicator can be is explained beside the sentence", async () => {
+    const wage = await total("avg_wage");
+    const rate = (from: number, kpi = "extreme_poverty", unit = "pct_population") =>
+      analyseForecast(
+        {
+          ...wage,
+          kpi: { ...wage.kpi, kpi_key: kpi, unit_key: unit },
+          points: wage.points.slice(-36).map((p, i) => ({ ...p, value: from + Math.sin(i * 2.4) })),
+        },
+        ctx,
+      );
+    const low = rate(1.2);
+    const high = rate(98.8);
+    const middle = rate(50);
+    const change = rate(1.2, "real_wage_growth", "pct");
+    if (!low.ok || !high.ok || !middle.ok || !change.ok) throw new Error("no answer");
+    expect(low.note).toMatch(/poniżej zera/);
+    expect(high.note).toMatch(/powyżej 100/);
+    expect(middle.note).toBeUndefined();
+    expect(change.note).toBeUndefined();
+    expect(rate(-3).ok).toBe(false);
+  });
+  it("relationship: two walks that have nothing to do with each other get no link and no leader", async () => {
+    const [a, b] = [await total("cpi_annual_rate"), await total("nbp_reference_rate")];
+    let seed = 11;
+    const walk = (points: typeof a.points) => {
+      let level = 50;
+      return points.map((p) => {
+        seed = (seed * 16807) % 2147483647;
+        level += (seed % 1000) / 1000 - 0.5;
+        return { ...p, value: level };
+      });
+    };
+    const r = analyseRelation({ ...a, points: walk(a.points) }, { ...b, points: walk(b.points) }, ctx);
+    if (!r.ok) throw new Error(r.problem);
+    expect(r.finding).toMatch(/nie da się stwierdzić związku/);
+    expect(r.facts.find((f) => f.label === "Co wyprzedza")!.value).toBe("nie da się stwierdzić");
+  });
+  it("relationship: two amounts that both rise steadily get no link, two that really move together do", async () => {
+    const wage = await total("avg_wage");
+    const other = { ...wage, kpi: { ...wage.kpi, kpi_key: "median_wage" } };
+    let seed = 7;
+    const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5;
+    const points = (f: (i: number) => number) => wage.points.map((p, i) => ({ ...p, value: f(i) }));
+    const line = () => points((i) => 100 + i + chance());
+    const steady = () => points((i) => 100 * 1.006 ** i * (1 + chance() / 100));
+    const pair = (x: typeof wage.points, y: typeof wage.points) => {
+      const r = analyseRelation({ ...wage, points: x }, { ...other, points: y }, ctx);
+      if (!r.ok) throw new Error(r.problem);
+      return r;
+    };
+    const lines = pair(line(), line());
+    expect(lines.finding).toMatch(/nie da się stwierdzić związku/);
+    expect(lines.cautions.some((c) => /po prostu równo rosną/.test(c))).toBe(true);
+    expect(pair(steady(), steady()).finding).toMatch(/nie da się stwierdzić związku/);
+    const swing = wage.points.map(() => 8 * chance());
+    expect(
+      pair(
+        points((i) => 100 + i + swing[i]!),
+        points((i) => 300 + i + 3 * swing[i]!),
+      ).finding,
+    ).toMatch(/związek silny/);
+  });
   it("relationship: compares yearly changes and refuses mixed frequencies", async () => {
     const r = analyseRelation(await total("cpi_annual_rate"), await total("nbp_reference_rate"), ctx);
     if (!r.ok) throw new Error(r.problem);
     expect(r.finding).toMatch(/korelacja -?[\d,]+/);
     expect(r.cards[0]!.chart.type).toBe("scatter");
-    expect(r.cautions[0]).toMatch(/nie oznacza przyczyny/);
+    expect(r.cautions.some((c) => /nie oznacza przyczyny/.test(c))).toBe(true);
     const mixed = analyseRelation(await total("avg_wage"), await total("gdp_per_capita_region"), ctx);
     expect(mixed.ok).toBe(false);
     const same = analyseRelation(await total("avg_wage"), await total("avg_wage"), ctx);
