@@ -25,11 +25,12 @@ wysoka". The method is named only in "Jak to policzono".
 | Rule | Why |
 |---|---|
 | A trend is a growth rate for levels and a change in points for rates and balances. | A "growth rate of the unemployment rate" misleads. |
-| Two indicators are compared on year-on-year changes, never on levels. | Two rising series always correlate; the yearly change also removes the season. |
+| A direction is named only at p below 0.05 by the lab's rules (stats/RULES.md). Else the sentence gives the first and the last value and says that no lasting direction can be told. | A series that merely wanders can climb for years; "no trend" beside a falling line looks wrong. |
+| Two indicators are compared on year-on-year changes, never on levels; one that is a change already (inflation, GDP growth) is taken as it is. | Two rising series always correlate; the yearly change also removes the season. |
 | A forecast model must beat "same as a year ago" on the series' own past, or the naive method is used. A tie goes to the simpler. | A model is never preferred to common sense without earning it; the reader sees the past error. |
 | Every forecast shows an interval and the error it made in past tests. | A single number invites false precision. |
 | Seasonality refuses annual data; convergence refuses fewer than five regions or five years; every recipe has a minimum history. | Refusing with a reason is better than a wrong number. |
-| Correlation always carries "nie oznacza przyczyny"; leading is reported only when it is clearly stronger than the same-period link. | The two most common misreadings. |
+| Correlation always carries "nie oznacza przyczyny"; a link is named only at p below 0.05 (neighbouring periods count as fewer observations), a leader only when p times the number of shifts tried is below 0.05, with 15 pairs or more, and clearly stronger than the same-period link. Else: "nie da się stwierdzić". | The two most common misreadings. |
 
 ## What is built (version 1)
 
@@ -37,7 +38,7 @@ wysoka". The method is named only in "Jak to policzono".
 |---|---|---|---|
 | Jaki jest trend? | one indicator, one area | least squares on time (log scale for levels) | average change a year, confidence, share of variation explained, latest value against the trend |
 | Czy to sezonowe? | monthly or quarterly indicator | classical additive decomposition | strength of the season, highest and lowest month, the series with the season removed |
-| Co będzie dalej? | one indicator, one area | damped exponential smoothing (Holt, Holt-Winters) against the seasonal naive method, chosen by rolling-origin test | a year ahead with an 80% interval, the method used, its past error, its edge over the naive method |
+| Co będzie dalej? | one indicator, one area | damped exponential smoothing (Holt, Holt-Winters) against the seasonal naive method, chosen by rolling-origin test | a year ahead with an interval that aims to hold 80% of later values, the method used, its past error, its edge over the naive method |
 | Czy te dwa wskaźniki idą razem? | two indicators of the same frequency | Pearson correlation of yearly changes, cross-correlation by lag | strength and direction of the link, which one leads and by how long |
 | Czy regiony się wyrównują? | one indicator across voivodeships or EU countries | sigma convergence (coefficient of variation), beta convergence (growth on starting level) | whether differences shrink, whether the weaker grew faster, half-life of the gap |
 

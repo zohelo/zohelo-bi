@@ -16,6 +16,7 @@ import {
   analyseRelation,
   analyseSeason,
   analyseTrend,
+  inputOf,
   type Analysis,
   type Recipe,
   type RecipeId,
@@ -155,6 +156,7 @@ function Result({ a, kpis, lang }: { a: Analysis; kpis: Kpi[]; lang: Lang }) {
         <h2 id="an-answer-h" className="an-answer__finding">
           {a.finding}
         </h2>
+        {a.note ? <p className="an-answer__note">{a.note}</p> : null}
         <dl className="an-facts">
           {a.facts.map((f) => (
             <div key={f.label} className="an-fact">
@@ -235,7 +237,8 @@ function Runner({ s, cat, lang }: { s: State; cat: Catalog; lang: Lang }) {
       </p>
     );
   const ctx = { cat, lang };
-  const one = (i: number) => ({ kpi: kpis[i]!, geo: s.geo, points: totalOf(loaded.data![i] ?? [], s.geo)?.points ?? [] });
+  const one = (i: number) => inputOf(kpis[i]!, s.geo, totalOf(loaded.data![i] ?? [], s.geo));
+  const areas = regions ? units.map((g) => inputOf(kpis[0]!, g, totalOf(loaded.data![0] ?? [], g))) : [];
   let a: Analysis;
   switch (s.recipe.id) {
     case "trend":
@@ -253,8 +256,8 @@ function Runner({ s, cat, lang }: { s: State; cat: Catalog; lang: Lang }) {
     default:
       a = analyseConvergence(
         {
-          kpi: kpis[0]!,
-          units: units.map((g) => ({ geo: g, points: totalOf(loaded.data![0] ?? [], g)?.points ?? [] })),
+          kpi: areas.find((x) => x.points.length)?.kpi ?? kpis[0]!,
+          units: areas,
           scopePl: s.scope === "eu" ? "krajami UE" : "województwami",
           scopeEn: s.scope === "eu" ? "EU countries" : "voivodeships",
         },

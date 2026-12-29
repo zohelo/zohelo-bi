@@ -3,16 +3,32 @@
 // the cautions that apply and one paragraph on the method. The numbers come from @zohelo/stats (textbook methods,
 // no AI); this file decides the wording and the guardrails:
 //   - a trend is a growth rate for levels and a change in points for rates;
+//   - a direction is named only when a series that merely wanders would rarely look like this (p below 0.05); else the
+//     sentence gives the first and the last value and says that no lasting direction can be told, never "no change";
 //   - two indicators are compared on their yearly changes, never on levels (two rising series always correlate);
+//   - a link is named only at p below 0.05, and a leader only when that still holds after counting every shift tried;
 //   - a forecast method must beat "same as a year ago" on the series' own past to be used, and shows its past error;
 //   - every result says what it assumes and when not to trust it.
 
-import { betaConvergence, change, correlation, crossCorrelation, decompose, dispersion, forecast, mean, sd, trend } from "@zohelo/stats";
+import {
+  betaConvergence,
+  comparable,
+  correlation,
+  crossCorrelation,
+  decompose,
+  dispersion,
+  flat,
+  forecast,
+  mean,
+  sd,
+  trend,
+} from "@zohelo/stats";
 import type { ZChartProps, ZUnit } from "@zohelo/visuals";
-import type { Catalog, Kpi, Point } from "../../data";
+import type { Catalog, Kpi, Point, Series } from "../../data";
 import type { Lang } from "../../i18n";
 import { geoName, kpiName, zUnit } from "../chartData";
 import { fmtNumber, fmtPeriod, fmtValue } from "../format";
+import { limitsOf } from "./limits";
 
 export type RecipeId = "trend" | "season" | "forecast" | "relation" | "convergence";
 export type RecipeNeeds = "series" | "pair" | "regions";
@@ -25,7 +41,7 @@ export type Recipe = {
   /** What the reader gets, one line. */
   leadPl: string;
   leadEn: string;
-  /** A ready example: indicator keys. */
+  /** A ready example: indicator keys, best first. The page takes the first ones that the catalogue has. */
   example: string[];
 };
 
@@ -46,7 +62,7 @@ export const RECIPES: Recipe[] = [
     en: "Is it seasonal?",
     leadPl: "Które miesiące lub kwartały są zwykle wyżej i niżej oraz jak wygląda szereg bez sezonu.",
     leadEn: "Which months or quarters usually run high or low, and the series without the season.",
-    example: ["overnight_stays"],
+    example: ["overnight_stays", "registered_unemployed"],
   },
   {
     id: "forecast",
@@ -64,7 +80,7 @@ export const RECIPES: Recipe[] = [
     en: "Do these two move together?",
     leadPl: "Siła związku zmian dwóch wskaźników i to, który wyprzedza drugi.",
     leadEn: "How strongly the changes of two indicators are linked, and which one leads.",
-    example: ["cpi_annual_rate", "nbp_reference_rate"],
+    example: ["ppi_annual_rate", "cpi_annual_rate"],
   },
   {
     id: "convergence",
@@ -73,16 +89,37 @@ export const RECIPES: Recipe[] = [
     en: "Are regions converging?",
     leadPl: "Czy różnice między województwami maleją i czy słabsze rosną szybciej.",
     leadEn: "Whether the differences between voivodeships shrink and whether the weaker grow faster.",
-    example: ["gdp_per_capita_region"],
+    example: ["gdp_per_capita_region", "gdp_per_capita_pps"],
   },
 ];
 
 export type Fact = { label: string; value: string };
 export type AnalysisCard = { title: string; sub: string; chart: ZChartProps };
 export type Analysis =
-  { ok: true; finding: string; cards: AnalysisCard[]; facts: Fact[]; cautions: string[]; method: string } | { ok: false; problem: string };
+  | {
+      ok: true;
+      finding: string;
+      /** Stands directly under the finding. */ note?: string;
+      cards: AnalysisCard[];
+      facts: Fact[];
+      cautions: string[];
+      method: string;
+    }
+  | { ok: false; problem: string };
 
 export type SeriesInput = { kpi: Kpi; geo: string; points: Point[] };
+
+/**
+ * One area's series in the unit it is published in, which can differ from the indicator's own. Statistics Poland gives
+ * a change as "previous year = 100": 102.4 is shown and counted as 2.4%, like the same indicator of other sources.
+ */
+export function inputOf(kpi: Kpi, geo: string, s: Pick<Series, "unit_key" | "points"> | undefined): SeriesInput {
+  if (!s) return { kpi, geo, points: [] };
+  if (s.unit_key !== "index_py_100" && s.unit_key !== "index_pp_100")
+    return { kpi: { ...kpi, unit_key: s.unit_key ?? kpi.unit_key }, geo, points: s.points };
+  const points = s.points.map((p) => ({ ...p, value: p.value === null ? null : Number((p.value - 100).toFixed(6)) }));
+  return { kpi: { ...kpi, unit_key: "pct" }, geo, points };
+}
 
 type Ctx = { cat: Catalog; lang: Lang };
 
@@ -96,6 +133,27 @@ type Clean = { periods: string[]; values: number[]; dropped: number };
 function clean(points: Point[]): Clean {
   const kept = points.filter((p): p is { period: string; value: number } => typeof p.value === "number" && Number.isFinite(p.value));
   return { periods: kept.map((p) => p.period), values: kept.map((p) => p.value), dropped: points.length - kept.length };
+}
+
+/**
+ * The values after the last empty period. Season and forecast count places, not dates: over a gap they would take one
+ * month for another.
+ */
+function unbroken(c: Clean): Clean {
+  let from = Math.max(0, c.periods.length - 1);
+  while (from > 0 && nextPeriod(c.periods[from - 1]!) === c.periods[from]) from--;
+  return { periods: c.periods.slice(from), values: c.values.slice(from), dropped: from };
+}
+
+/** A caution for a result that starts after an empty period. */
+function cutNote(c: Clean, lang: Lang): string[] {
+  if (!c.dropped) return [];
+  const p = fmtPeriod(c.periods[0]!, lang);
+  return [
+    lang === "pl"
+      ? `Liczymy od okresu ${p}, bo wcześniej brakuje wartości.`
+      : `Counted from ${p} on, because values are missing before it.`,
+  ];
 }
 
 export function nextPeriod(p: string): string {
@@ -143,6 +201,12 @@ function gaps(c: Clean, pl: boolean): string[] {
 
 // ---------- 1. trend
 
+// The limit is measured by the lab (stats/proof/harder.md): a random walk under noise two steps wide.
+const DIRECTION_PL =
+  "Kierunek podajemy ostrożnie, bo kolejne okresy są do siebie podobne i szereg, który tylko błądzi, potrafi rosnąć latami bez żadnej reguły. Nazywamy go dopiero wtedy, gdy samo błądzenie dałoby tak wyraźną linię rzadziej niż w 5 przypadkach na 100. Znane ograniczenie: gdy wartości błądzą, a do tego mocno skaczą z okresu na okres, test nadal widzi kierunek, którego nie ma, w 19 do 55 przypadkach na 100 (dane miesięczne z 3 do 20 lat, tym częściej, im dłuższy szereg). Przy poszarpanym wykresie traktuj kierunek jako wskazówkę, nie dowód.";
+const DIRECTION_EN =
+  "We are careful about the direction, because neighbouring periods resemble each other and a series that merely wanders can climb for years by chance. We name a direction only when wandering alone would give so clear a line in fewer than 5 cases out of 100. A known limit: when values wander and also jump strongly from one period to the next, the test still sees a direction that is not there in 19 to 55 cases out of 100 (monthly data over 3 to 20 years, more often the longer the series). If the chart looks jagged, take the direction as a hint, not as proof.";
+
 export function analyseTrend(input: SeriesInput, ctx: Ctx): Analysis {
   const { cat, lang } = ctx;
   const pl = lang === "pl";
@@ -156,10 +220,25 @@ export function analyseTrend(input: SeriesInput, ctx: Ctx): Analysis {
         : "The series is too short: a trend needs at least two years of data (8 observations or more).",
     };
   const unit = zUnit(cat, input.kpi.unit_key, c.values.at(-1));
-  const t = trend(c.values, m, !unit.isRate);
+  // Every period keeps its place, also one without a value.
+  const all: string[] = [];
+  for (let p = c.periods[0]!; p <= c.periods.at(-1)!; p = nextPeriod(p)) all.push(p);
+  const known = new Map(c.periods.map((p, i) => [p, c.values[i]!]));
+  const values = all.map((p) => known.get(p) ?? null);
+  const t = trend(values, m, !unit.isRate);
   if (!t) return { ok: false, problem: pl ? "Nie udało się dopasować trendu." : "No trend could be fitted." };
   const name = kpiName(input.kpi, lang);
   const clear = t.p < 0.05;
+  const still = flat(c.values);
+  const last = c.values.at(-1)!;
+  // First and last in the same month or quarter, so that the season does not pass for a change.
+  const season = (p: string) => p.slice(4);
+  const from = c.periods.findIndex((p) => season(p) === season(c.periods.at(-1)!));
+  const at = (i: number) => {
+    const v = fmtValue(c.values.at(i)!, input.kpi.unit_key, cat, lang);
+    // "115 2020=100" reads as two numbers; an index is shown without its base here.
+    return `${unit.symbol.includes("=") ? v.replace(unit.symbol, "").trim() : v} (${fmtPeriod(c.periods.at(i)!, lang)})`;
+  };
   const up = t.perYear > 0;
   const pace =
     t.kind === "log"
@@ -172,9 +251,12 @@ export function analyseTrend(input: SeriesInput, ctx: Ctx): Analysis {
       ? `${name}: ${up ? "rośnie" : "spada"} średnio o ${pace.replace(/^[+−]/, "")} rocznie (${span(c, lang)})`
       : `${name}: ${up ? "rising" : "falling"} by ${pace.replace(/^[+−]/, "")} a year on average (${span(c, lang)})`
     : pl
-      ? `${name}: brak wyraźnego trendu (${span(c, lang)})`
-      : `${name}: no clear trend (${span(c, lang)})`;
-  const last = c.values.at(-1)!;
+      ? still
+        ? `${name}: bez zmian (${span(c, lang)})`
+        : `${name}: od ${at(from)} do ${at(-1)}; trwałego kierunku nie da się stwierdzić`
+      : still
+        ? `${name}: no change (${span(c, lang)})`
+        : `${name}: from ${at(from)} to ${at(-1)}; no lasting direction can be told`;
   const fit = t.fitted.at(-1)!;
   const gap =
     t.kind === "log"
@@ -182,7 +264,11 @@ export function analyseTrend(input: SeriesInput, ctx: Ctx): Analysis {
       : unit.isRate
         ? `${signed(last - fit, lang, 2)} pp`
         : signed(last - fit, lang, unit.decimals);
-  const resid = c.values.map((v, i) => (t.kind === "log" ? Math.log(v / t.fitted[i]!) : v - t.fitted[i]!));
+  const lineAt = new Map(all.map((p, i) => [p, t.fitted[i]!]));
+  const resid = c.values.map((v, i) => {
+    const line = lineAt.get(c.periods[i]!)!;
+    return t.kind === "log" ? Math.log(v / line) : v - line;
+  });
   const s = sd(resid);
   const worst = resid.reduce((bi, r, i) => (Math.abs(r) > Math.abs(resid[bi]!) ? i : bi), 0);
   const cautions = [
@@ -192,6 +278,13 @@ export function analyseTrend(input: SeriesInput, ctx: Ctx): Analysis {
           pl
             ? `W okresie ${fmtPeriod(c.periods[worst]!, lang)} wartość mocno odbiega od trendu. Jedna linia przez taki okres bywa myląca: sprawdź trend osobno przed nim i po nim.`
             : `In ${fmtPeriod(c.periods[worst]!, lang)} the value is far from the trend. One line through such a period can mislead: check the trend before and after it separately.`,
+        ]
+      : []),
+    ...(!clear && !still
+      ? [
+          pl
+            ? "Zmiana od pierwszej do ostatniej wartości naprawdę zaszła i widać ją na wykresie. Nie wiadomo tylko, czy stoi za nią trwały kierunek, bo wartości, które jedynie błądzą, potrafią przypadkiem zajść równie daleko. Nie zakładaj więc, że zmiana będzie trwać."
+            : "The change from the first to the last value really happened, and the chart shows it. What we cannot tell is whether a lasting direction stands behind it, because values that merely wander can move just as far by chance. So do not count on the change going on.",
         ]
       : []),
     ...(t.r2 < 0.5 && clear
@@ -211,34 +304,50 @@ export function analyseTrend(input: SeriesInput, ctx: Ctx): Analysis {
     unit,
     ariaLabel: finding,
     series: [
-      { id: "y", label: name, role: "hero", points: c.periods.map((x, i) => ({ x, y: c.values[i]! })) },
-      { id: "trend", label: pl ? "trend" : "trend", role: "context", points: c.periods.map((x, i) => ({ x, y: t.fitted[i]! })) },
+      { id: "y", label: name, role: "hero", points: all.map((x, i) => ({ x, y: values[i]! })) },
+      {
+        id: "trend",
+        label: clear ? "trend" : pl ? "dopasowana linia" : "fitted line",
+        role: "context",
+        points: all.map((x, i) => ({ x, y: t.fitted[i]! })),
+      },
     ],
     opts: { contextDash: true },
   };
   return {
     ok: true,
     finding,
-    cards: [{ title: pl ? "Dane i linia trendu" : "Data and trend line", sub: `${title(input, ctx)} · ${span(c, lang)}`, chart }],
-    facts: [
-      { label: pl ? "Średnia zmiana rocznie" : "Average change a year", value: pace },
-      { label: pl ? "Pewność kierunku" : "Confidence in the direction", value: sureness(t.p, pl) },
+    cards: [
       {
-        label: pl ? "Ile zmienności wyjaśnia trend" : "Variation explained by the trend",
-        value: `${fmtNumber(t.r2 * 100, lang, 0)}%`,
+        title: clear ? (pl ? "Dane i linia trendu" : "Data and trend line") : pl ? "Dane i dopasowana linia" : "Data and fitted line",
+        sub: `${title(input, ctx)} · ${span(c, lang)}`,
+        chart,
       },
-      { label: pl ? "Ostatnia wartość wobec trendu" : "Latest value against the trend", value: gap },
+    ],
+    facts: [
+      // Without a direction the slope of the line means nothing, so its numbers are not shown.
+      ...(clear ? [{ label: pl ? "Średnia zmiana rocznie" : "Average change a year", value: pace }] : []),
+      ...(still ? [] : [{ label: pl ? "Pewność kierunku" : "Confidence in the direction", value: sureness(t.p, pl) }]),
+      ...(clear
+        ? [
+            {
+              label: pl ? "Ile zmienności wyjaśnia trend" : "Variation explained by the trend",
+              value: `${fmtNumber(t.r2 * 100, lang, 0)}%`,
+            },
+            { label: pl ? "Ostatnia wartość wobec trendu" : "Latest value against the trend", value: gap },
+          ]
+        : []),
       { label: pl ? "Okres i liczba obserwacji" : "Period and observations", value: `${span(c, lang)} · ${c.values.length}` },
     ],
     cautions,
     method:
       t.kind === "log"
         ? pl
-          ? "Linia prosta dopasowana metodą najmniejszych kwadratów do logarytmu wartości. Jej nachylenie to średnie tempo wzrostu na okres, przeliczone na rok procentem składanym. Pewność kierunku pochodzi z testu t nachylenia; dla danych, w których kolejne okresy są do siebie podobne, test bywa zbyt optymistyczny."
-          : "A straight line fitted by least squares to the logarithm of the values. Its slope is the average growth per period, compounded to a year. Confidence comes from the t-test of the slope; when neighbouring periods resemble each other the test tends to be optimistic."
+          ? `Linia prosta dopasowana metodą najmniejszych kwadratów do logarytmu wartości, z wyłączeniem sezonu. Jej nachylenie to średnie tempo wzrostu na okres, przeliczone na rok procentem składanym. ${DIRECTION_PL}`
+          : `A straight line fitted by least squares to the logarithm of the values, with the season taken out. Its slope is the average growth per period, compounded to a year. ${DIRECTION_EN}`
         : pl
-          ? "Linia prosta dopasowana metodą najmniejszych kwadratów do wartości (stopy i salda nie mają tempa wzrostu, więc zmiana jest w punktach lub jednostkach na rok). Pewność kierunku pochodzi z testu t nachylenia; dla danych, w których kolejne okresy są do siebie podobne, test bywa zbyt optymistyczny."
-          : "A straight line fitted by least squares to the values (rates and balances have no growth rate, so the change is in points or units a year). Confidence comes from the t-test of the slope; when neighbouring periods resemble each other the test tends to be optimistic.",
+          ? `Linia prosta dopasowana metodą najmniejszych kwadratów do wartości, z wyłączeniem sezonu (stopy i salda nie mają tempa wzrostu, więc zmiana jest w punktach lub jednostkach na rok). ${DIRECTION_PL}`
+          : `A straight line fitted by least squares to the values, with the season taken out (rates and balances have no growth rate, so the change is in points or units a year). ${DIRECTION_EN}`,
   };
 }
 
@@ -255,7 +364,7 @@ export function analyseSeason(input: SeriesInput, ctx: Ctx): Analysis {
         ? "Dane roczne nie mają sezonu. Wybierz wskaźnik miesięczny lub kwartalny."
         : "Annual data have no season. Choose a monthly or quarterly indicator.",
     };
-  const c = clean(input.points);
+  const c = unbroken(clean(input.points));
   const d = decompose(c.values, m);
   if (!d)
     return {
@@ -333,7 +442,7 @@ export function analyseSeason(input: SeriesInput, ctx: Ctx): Analysis {
       { label: pl ? "Okres" : "Period", value: `${span(c, lang)} · ${c.values.length}` },
     ],
     cautions: [
-      ...gaps(c, pl),
+      ...cutNote(c, lang),
       ...(some
         ? [
             pl
@@ -366,7 +475,7 @@ const Z80 = 1.2816;
 export function analyseForecast(input: SeriesInput, ctx: Ctx): Analysis {
   const { cat, lang } = ctx;
   const pl = lang === "pl";
-  const c = clean(input.points);
+  const c = unbroken(clean(input.points));
   const m = SEASON[input.kpi.frequency];
   const h = m === 1 ? 3 : m;
   const f = forecast(c.values, m, h);
@@ -386,10 +495,46 @@ export function analyseForecast(input: SeriesInput, ctx: Ctx): Analysis {
   const lo = f.forecast.mean.map((v, i) => v - Z80 * f.forecast.sd[i]!);
   const hi = f.forecast.mean.map((v, i) => v + Z80 * f.forecast.sd[i]!);
   const end = h - 1;
-  const horizon = m === 1 ? (pl ? "Za 3 lata" : "In 3 years") : pl ? "Za rok" : "In a year";
+  // Counted from the last figure, not from today: some indicators end years ago.
+  const horizon =
+    m === 1
+      ? pl
+        ? "3 lata po ostatnich danych"
+        : "3 years after the last figure"
+      : pl
+        ? "Rok po ostatnich danych"
+        : "A year after the last figure";
+  // Tried on the published data: in the third year, yearly ranges held about 7 values out of 10, not 8.
+  const of10 = m === 1 ? 7 : 8;
   const finding = pl
-    ? `${name}: ${horizon.toLowerCase()} (${fmtPeriod(future[end]!, lang)}) około ${val(f.forecast.mean[end]!)}, z 80% pewnością między ${val(lo[end]!)} a ${val(hi[end]!)}`
-    : `${name}: ${horizon.toLowerCase()} (${fmtPeriod(future[end]!, lang)}) about ${val(f.forecast.mean[end]!)}, with 80% confidence between ${val(lo[end]!)} and ${val(hi[end]!)}`;
+    ? `${name}: ${horizon.toLowerCase()} (${fmtPeriod(future[end]!, lang)}) około ${val(f.forecast.mean[end]!)}, w około ${of10} przypadkach na 10 między ${val(lo[end]!)} a ${val(hi[end]!)}`
+    : `${name}: ${horizon.toLowerCase()} (${fmtPeriod(future[end]!, lang)}) about ${val(f.forecast.mean[end]!)}, in about ${of10} cases out of 10 between ${val(lo[end]!)} and ${val(hi[end]!)}`;
+  const limits = limitsOf(input.kpi);
+  if (f.forecast.mean.some((v) => v < limits.min || v > limits.max))
+    return {
+      ok: false,
+      problem: pl
+        ? "Brak prognozy: metoda daje tu wartość, której ten wskaźnik nie może mieć."
+        : "No forecast: the method gives a value here that this indicator cannot have.",
+    };
+  const below = lo.some((v) => v < limits.min);
+  const above = hi.some((v) => v > limits.max);
+  const notes = [
+    ...(below
+      ? [
+          pl
+            ? "Przedział sięga poniżej zera, a ten wskaźnik nie może być ujemny. Oznacza to tylko, że możliwe są wartości bliskie zera."
+            : "The range reaches below zero, but this indicator cannot be negative. It only means that values close to zero are possible.",
+        ]
+      : []),
+    ...(above
+      ? [
+          pl
+            ? "Przedział sięga powyżej 100, a ten wskaźnik nie może przekroczyć 100. Oznacza to tylko, że możliwe są wartości bliskie 100."
+            : "The range reaches above 100, but this indicator cannot exceed 100. It only means that values close to 100 are possible.",
+        ]
+      : []),
+  ];
   const smoothing = f.forecast.method === "smoothing";
   const bt = f.backtest;
   const skill = bt.mae.smoothing !== null && bt.mae.naive !== null && bt.mae.naive > 0 ? (1 - bt.mae.smoothing / bt.mae.naive) * 100 : null;
@@ -415,19 +560,19 @@ export function analyseForecast(input: SeriesInput, ctx: Ctx): Analysis {
       },
       {
         id: "lo",
-        label: pl ? "dolna granica (80%)" : "lower bound (80%)",
+        label: pl ? "dolna granica" : "lower bound",
         points: [{ x: lastX, y: lastY }, ...future.map((x, i) => ({ x, y: lo[i]! }))],
       },
       {
         id: "hi",
-        label: pl ? "górna granica (80%)" : "upper bound (80%)",
+        label: pl ? "górna granica" : "upper bound",
         points: [{ x: lastX, y: lastY }, ...future.map((x, i) => ({ x, y: hi[i]! }))],
       },
     ],
     opts: {
       forecastFrom: future[0]!,
       interval: { lower: "lo", upper: "hi" },
-      intervalLabel: pl ? "przedział 80%" : "80% interval",
+      intervalLabel: pl ? "przedział" : "interval",
       endLabels: false,
     },
   };
@@ -485,17 +630,18 @@ export function analyseForecast(input: SeriesInput, ctx: Ctx): Analysis {
   ];
   return {
     ok: true,
+    ...(notes.length ? { note: notes.join(" ") } : {}),
     finding,
     cards: [
       {
-        title: pl ? "Dane i prognoza z przedziałem 80%" : "Data and forecast with the 80% interval",
+        title: pl ? "Dane i prognoza z przedziałem" : "Data and forecast with the interval",
         sub: `${title(input, ctx)} · ${pl ? "prognoza linią przerywaną" : "forecast dashed"}`,
         chart,
       },
     ],
     facts,
     cautions: [
-      ...gaps(c, pl),
+      ...cutNote(c, lang),
       ...(bt.tests === 0
         ? [
             pl
@@ -511,16 +657,50 @@ export function analyseForecast(input: SeriesInput, ctx: Ctx): Analysis {
           ]
         : []),
       pl
-        ? "Prognoza przedłuża dotychczasowy wzorzec. Nie zna decyzji, kryzysów ani zmian metodologii, a przedział zakłada, że przyszłe wahania będą takie jak dawne."
-        : "The forecast extends the pattern so far. It knows nothing of decisions, crises or changes of method, and the interval assumes future swings like past ones.",
+        ? "Prognoza przedłuża dotychczasowy wzorzec. Nie zna decyzji, kryzysów ani zmian metodologii, a przedział zakłada, że przyszłe wahania będą takie jak dawne. Gdy wzrost sam się napędza, wartość wypada poza przedział nawet w co czwartym przypadku."
+        : "The forecast extends the pattern so far. It knows nothing of decisions, crises or changes of method, and the interval assumes future swings like past ones. Where growth feeds on itself, the value falls outside the interval in up to one case out of four.",
     ],
     method: pl
-      ? "Dwie metody konkurują na przeszłości tego szeregu: wygładzanie wykładnicze (poziom, tłumiony trend i sezon, parametry dobrane tak, by błąd o jeden okres naprzód był najmniejszy) oraz metoda naiwna „tak jak rok wcześniej”. Każdą uruchamiamy z kilku wcześniejszych punktów i porównujemy z tym, co się naprawdę stało; wygrywa mniejszy średni błąd, a przy remisie prostsza. Przedział 80% wynika z rozrzutu dawnych błędów i rośnie z horyzontem."
-      : "Two methods compete on this series' own past: exponential smoothing (level, damped trend and season, parameters chosen for the smallest one-step error) and the naive “same as a year earlier”. Each is run from several earlier points and compared with what really happened; the smaller average error wins and a tie goes to the simpler. The 80% interval comes from the spread of past errors and widens with the horizon.",
+      ? "Dwie metody konkurują na przeszłości tego szeregu: wygładzanie wykładnicze (poziom, tłumiony trend i sezon, parametry dobrane tak, by błąd o jeden okres naprzód był najmniejszy) oraz metoda naiwna „tak jak rok wcześniej”. Każdą uruchamiamy z kilku wcześniejszych punktów i porównujemy z tym, co się naprawdę stało; wygrywa mniejszy średni błąd, a przy remisie prostsza. Przedział wynika z rozrzutu dawnych błędów, rośnie z horyzontem i jest szerszy dla krótkich szeregów. Ma mieścić 80% późniejszych wartości. Na szeregach próbnych mieścił 79 do 92%, a tam, gdzie wzrost sam się napędza, 74 do 84%. Na danych tego portalu, w prognozach z końca każdego roku od lat 60., mieścił 81% wartości miesięcznych i kwartalnych oraz 75% rocznych (71% w trzecim roku), a w prognozach z lat kryzysu (koniec 2007, 2008 i 2019–2021) tylko około 60%."
+      : "Two methods compete on this series' own past: exponential smoothing (level, damped trend and season, parameters chosen for the smallest one-step error) and the naive “same as a year earlier”. Each is run from several earlier points and compared with what really happened; the smaller average error wins and a tie goes to the simpler. The interval comes from the spread of past errors, widens with the horizon and is wider for short series. It aims to hold 80% of later values. On made-up series it held 79 to 92%, and 74 to 84% where growth feeds on itself. On the data of this portal, in forecasts made at the end of every year since the 1960s, it held 81% of monthly and quarterly values and 75% of yearly ones (71% in the third year), but only about 60% in forecasts from years of crisis (the end of 2007, 2008 and 2019–2021).",
   };
 }
 
 // ---------- 4. relationship of two indicators
+
+/**
+ * Indicators that are a change already (inflation, GDP growth). They are compared as they are: the change of a yearly
+ * change carries last year's value with a minus, so growth seemed to "follow" employment a year later, upside down.
+ * The published catalogue has no field for this yet; a new indicator of this kind has to be added here.
+ */
+const CHANGES = new Set([
+  "construction_output",
+  "core_inflation",
+  "cpi_annual_rate",
+  "gdp_contributions",
+  "gdp_real_growth",
+  "gdp_regional_growth",
+  "gfcf_growth",
+  "hicp_annual_rate",
+  "industrial_production",
+  "labour_productivity",
+  "nominal_wage_growth",
+  "ppi_annual_rate",
+  "real_wage_growth",
+  "retail_sales",
+  "unit_labour_cost",
+]);
+
+/** A series ready to be compared with another one, by the lab's rule: what it is decides how (stats/RULES.md, section 3). */
+function ready(kpi: Kpi, periods: string[], at: Map<string, number>, m: number, isRate: boolean): (number | null)[] {
+  const xs = periods.map((p) => at.get(p) ?? null);
+  if (kpi.kpi_key !== "gdp_qoq_sa") return comparable(xs, m, CHANGES.has(kpi.kpi_key) ? "change" : isRate ? "rate" : "level");
+  // A change against the quarter before is first put together over a year.
+  return xs.map((_, i) => {
+    const year = xs.slice(Math.max(0, i - m + 1), i + 1);
+    return year.length < m || year.includes(null) ? null : (year.reduce<number>((r, v) => r * (1 + v! / 100), 1) - 1) * 100;
+  });
+}
 
 export function analyseRelation(a: SeriesInput, b: SeriesInput, ctx: Ctx): Analysis {
   const { cat, lang } = ctx;
@@ -537,28 +717,23 @@ export function analyseRelation(a: SeriesInput, b: SeriesInput, ctx: Ctx): Analy
   const m = SEASON[a.kpi.frequency];
   const ca = clean(a.points);
   const cb = clean(b.points);
+  const aAt = new Map(ca.periods.map((p, i) => [p, ca.values[i]!]));
   const bAt = new Map(cb.periods.map((p, i) => [p, cb.values[i]!]));
-  const periods = ca.periods.filter((p) => bAt.has(p));
-  if (periods.length < m + 8)
+  const common = ca.periods.filter((p) => bAt.has(p));
+  // Every period keeps its place, also one without a value: else "a year ago" would point at another month.
+  const periods: string[] = [];
+  for (let p = common[0]; p !== undefined && p <= common.at(-1)!; p = nextPeriod(p)) periods.push(p);
+  const ua = zUnit(cat, a.kpi.unit_key, 1);
+  const ub = zUnit(cat, b.kpi.unit_key, 1);
+  const da = ready(a.kpi, periods, aAt, m, ua.isRate);
+  const db = ready(b.kpi, periods, bAt, m, ub.isRate);
+  if (da.filter((x, i) => x !== null && db[i] !== null).length < 8)
     return {
       ok: false,
       problem: pl
         ? "Za mało wspólnych okresów, by ocenić związek (potrzeba roku i ośmiu obserwacji zmian)."
         : "Too few common periods to judge the link (a year plus eight observations of change are needed).",
     };
-  const aAt = new Map(ca.periods.map((p, i) => [p, ca.values[i]!]));
-  const ua = zUnit(cat, a.kpi.unit_key, 1);
-  const ub = zUnit(cat, b.kpi.unit_key, 1);
-  const da = change(
-    periods.map((p) => aAt.get(p)!),
-    m,
-    !ua.isRate,
-  );
-  const db = change(
-    periods.map((p) => bAt.get(p)!),
-    m,
-    !ub.isRate,
-  );
   const c0 = correlation(da, db);
   if (!c0)
     return {
@@ -569,13 +744,55 @@ export function analyseRelation(a: SeriesInput, b: SeriesInput, ctx: Ctx): Analy
     };
   const maxLag = m === 12 ? 12 : m === 4 ? 4 : 2;
   const cc = crossCorrelation(da, db, maxLag);
-  const best = cc.reduce((x, y) => (Math.abs(y.r) > Math.abs(x.r) ? y : x), { lag: 0, r: c0.r, n: c0.n });
-  const leads = best.lag !== 0 && Math.abs(best.r) - Math.abs(c0.r) > 0.1 && Math.abs(best.r) >= 0.4;
+  const best = cc.reduce((x, y) => (Math.abs(y.r) > Math.abs(x.r) ? y : x), { lag: 0, ...c0 });
+  // Two amounts that both grow along a straight line have growth rates that both fall, so in per cent they look linked
+  // although nothing connects them. Growth by a steady per cent does the same to plain changes. A link has to show in both.
+  const bothAmounts = [a, b].every((s) => !CHANGES.has(s.kpi.kpi_key)) && !ua.isRate && !ub.isRate;
+  const plain = bothAmounts
+    ? crossCorrelation(
+        ...([aAt, bAt].map((at) =>
+          comparable(
+            periods.map((p) => at.get(p) ?? null),
+            m,
+            "rate",
+          ),
+        ) as [(number | null)[], (number | null)[]]),
+        maxLag,
+      )
+    : null;
+  /** p of a shift: for two amounts the weaker proof of the two, and none when they point in opposite directions. */
+  const proof = (lag: number, r: number, p: number) => {
+    if (!plain) return p;
+    const other = plain.find((x) => x.lag === lag);
+    return other && other.r * r > 0 ? Math.max(p, other.p) : 1;
+  };
+  const p0 = proof(0, c0.r, c0.p);
+  const together = p0 < 0.05;
+  // The strongest of many shifts is often strong by chance, so its p counts once for every shift tried. A shift that is
+  // hardly stronger than the same period does not make a leader, and neither do fewer than 15 pairs: below that the lab's
+  // rules cannot estimate how much neighbouring periods resemble each other.
+  const bestP = Math.min(1, proof(best.lag, best.r, best.p) * cc.length);
+  const leads = best.lag !== 0 && best.n >= 15 && bestP < 0.05 && (!together || Math.abs(best.r) - Math.abs(c0.r) > 0.1);
+  const linked = together || leads;
   const na = kpiName(a.kpi, lang);
   const nb = kpiName(b.kpi, lang);
   const abs = Math.abs(leads ? best.r : c0.r);
   const strength =
-    abs >= 0.7 ? (pl ? "silny" : "strong") : abs >= 0.4 ? (pl ? "umiarkowany" : "moderate") : abs >= 0.2 ? (pl ? "słaby" : "weak") : null;
+    abs >= 0.7
+      ? pl
+        ? "silny"
+        : "strong"
+      : abs >= 0.4
+        ? pl
+          ? "umiarkowany"
+          : "moderate"
+        : abs >= 0.2
+          ? pl
+            ? "słaby"
+            : "weak"
+          : pl
+            ? "bardzo słaby"
+            : "very weak";
   const same = (leads ? best.r : c0.r) > 0;
   const unitName = (k: number) => {
     const n = Math.abs(k);
@@ -586,10 +803,10 @@ export function analyseRelation(a: SeriesInput, b: SeriesInput, ctx: Ctx): Analy
   const r2 = (v: number) => fmtNumber(v, lang, 2);
   const leader = best.lag > 0 ? na : nb;
   const follower = best.lag > 0 ? nb : na;
-  const finding = !strength
+  const finding = !linked
     ? pl
-      ? `${na} i ${nb}: zmiany nie są ze sobą powiązane (korelacja ${r2(c0.r)})`
-      : `${na} and ${nb}: their changes are not linked (correlation ${r2(c0.r)})`
+      ? `${na} i ${nb}: na tych danych nie da się stwierdzić związku (korelacja ${r2(c0.r)})`
+      : `${na} and ${nb}: no link can be told from these data (correlation ${r2(c0.r)})`
     : leads
       ? pl
         ? `${leader} wyprzedza ${follower} o ${Math.abs(best.lag)} ${unitName(best.lag)}: związek ${strength}, ${same ? "w tę samą stronę" : "w przeciwną stronę"} (korelacja ${r2(best.r)})`
@@ -600,19 +817,20 @@ export function analyseRelation(a: SeriesInput, b: SeriesInput, ctx: Ctx): Analy
   const pairs = periods
     .map((p, i) => ({ p, x: da[i], y: db[i] }))
     .filter((r): r is { p: string; x: number; y: number } => r.x !== null && r.y !== null);
-  const chg = (u: ZUnit) => (u.isRate ? POINTS : PERCENT);
+  const chg = (u: ZUnit, k: Kpi) => (CHANGES.has(k.kpi_key) ? u : u.isRate ? POINTS : PERCENT);
   const yoy = pl ? "zmiana r/r" : "change y/y";
+  const axis = (k: Kpi) => (CHANGES.has(k.kpi_key) ? kpiName(k, lang) : `${kpiName(k, lang)}, ${yoy}`);
   const scatter: ZChartProps = {
     type: "scatter",
     lang,
-    unit: chg(ub),
+    unit: chg(ub, b.kpi),
     ariaLabel: finding,
     categories: pairs.map((r) => ({ key: r.p, label: fmtPeriod(r.p, lang) })),
     series: [
-      { id: "x", label: `${na}, ${yoy}`, unit: chg(ua), points: pairs.map((r) => ({ x: r.p, y: Math.round(r.x * 100) / 100 })) },
-      { id: "y", label: `${nb}, ${yoy}`, unit: chg(ub), points: pairs.map((r) => ({ x: r.p, y: Math.round(r.y * 100) / 100 })) },
+      { id: "x", label: axis(a.kpi), unit: chg(ua, a.kpi), points: pairs.map((r) => ({ x: r.p, y: Math.round(r.x * 100) / 100 })) },
+      { id: "y", label: axis(b.kpi), unit: chg(ub, b.kpi), points: pairs.map((r) => ({ x: r.p, y: Math.round(r.y * 100) / 100 })) },
     ],
-    opts: { trend: true },
+    opts: { trend: together },
   };
   const lags: ZChartProps = {
     type: "grouped-bars",
@@ -639,7 +857,7 @@ export function analyseRelation(a: SeriesInput, b: SeriesInput, ctx: Ctx): Analy
         title: pl
           ? "Każdy punkt to jeden okres: zmiana jednego wobec zmiany drugiego"
           : "Each dot is one period: the change of one against the change of the other",
-        sub: `${geo} · ${yoy}: ${na} (${pl ? "poziomo" : "across"}), ${nb} (${pl ? "pionowo" : "up"}) · ${pairs.length} ${pl ? "okresów" : "periods"}`,
+        sub: `${geo} · ${axis(a.kpi)} (${pl ? "poziomo" : "across"}); ${axis(b.kpi)} (${pl ? "pionowo" : "up"}) · ${pairs.length} ${pl ? "okresów" : "periods"}`,
         chart: scatter,
       },
       {
@@ -653,21 +871,38 @@ export function analyseRelation(a: SeriesInput, b: SeriesInput, ctx: Ctx): Analy
     facts: [
       { label: pl ? "Korelacja zmian w tym samym okresie" : "Correlation of changes in the same period", value: r2(c0.r) },
       {
-        label: pl ? "Najsilniejszy związek" : "Strongest link",
-        value:
-          best.lag === 0
+        label: pl ? "Co wyprzedza" : "Which one leads",
+        value: leads
+          ? `${leader} ${pl ? "o" : "by"} ${Math.abs(best.lag)} ${unitName(best.lag)} (${r2(best.r)})`
+          : together && best.lag === 0
             ? pl
-              ? "w tym samym okresie"
-              : "in the same period"
-            : `${leader} ${pl ? "wyprzedza o" : "leads by"} ${Math.abs(best.lag)} ${unitName(best.lag)} (${r2(best.r)})`,
+              ? "żaden: związek jest najsilniejszy w tym samym okresie"
+              : "neither: the link is strongest in the same period"
+            : pl
+              ? "nie da się stwierdzić"
+              : "cannot be told",
       },
-      { label: pl ? "Pewność związku" : "Confidence in the link", value: sureness(c0.p, pl) },
+      { label: pl ? "Pewność związku" : "Confidence in the link", value: sureness(leads ? bestP : p0, pl) },
       {
         label: pl ? "Wspólny okres" : "Common period",
         value: `${fmtPeriod(pairs[0]!.p, lang)}–${fmtPeriod(pairs.at(-1)!.p, lang)} · ${pairs.length}`,
       },
     ],
     cautions: [
+      ...(linked
+        ? []
+        : [
+            pl
+              ? "To nie dowód, że związku nie ma. Danych jest za mało albo związek jest za słaby, by odróżnić go od przypadku."
+              : "This does not prove that there is no link. There are too few data, or the link is too weak, to tell it from chance.",
+          ]),
+      ...(!linked && c0.p < 0.05
+        ? [
+            pl
+              ? "Zmiany w procentach wyglądają na powiązane, ale zmiany w liczbach tego nie potwierdzają. Tak bywa, gdy oba wskaźniki po prostu równo rosną."
+              : "The changes in per cent look linked, but the changes in amounts do not confirm it. This happens when both indicators simply grow steadily.",
+          ]
+        : []),
       pl
         ? "Korelacja nie oznacza przyczyny. Oba wskaźniki może napędzać trzeci czynnik, na przykład koniunktura."
         : "Correlation is not causation. A third factor, such as the business cycle, may drive both.",
@@ -687,8 +922,8 @@ export function analyseRelation(a: SeriesInput, b: SeriesInput, ctx: Ctx): Analy
         : []),
     ],
     method: pl
-      ? "Porównujemy zmiany rok do roku (dla poziomów w procentach, dla stóp w punktach procentowych), a nie same wartości: dwa rosnące szeregi zawsze wyglądają na powiązane, nawet gdy nic ich nie łączy, a zmiana roczna usuwa też sezon. Korelacja Pearsona od −1 do 1; przesunięcie w czasie sprawdza, czy zmiany jednego wskaźnika pojawiają się wcześniej niż drugiego."
-      : "We compare year-on-year changes (per cent for levels, percentage points for rates), not the values themselves: two rising series always look linked even when nothing connects them, and the yearly change also removes the season. Pearson correlation runs from −1 to 1; the shift in time checks whether the changes of one indicator come before the other's.",
+      ? "Porównujemy zmiany rok do roku (dla poziomów w procentach, dla stóp w punktach procentowych), a nie same wartości: dwa rosnące szeregi zawsze wyglądają na powiązane, nawet gdy nic ich nie łączy, a zmiana roczna usuwa też sezon. Wskaźnik, który sam jest zmianą, na przykład inflacja, bierzemy bez przeliczania. Korelacja Pearsona od −1 do 1; przesunięcie w czasie sprawdza, czy zmiany jednego wskaźnika pojawiają się wcześniej niż drugiego. Zmiany roczne w sąsiednich okresach są do siebie podobne, więc liczymy je jako mniej niezależnych obserwacji. Związek nazywamy dopiero wtedy, gdy przypadek dałby tak silną korelację rzadziej niż w 5 przypadkach na 100, a wyprzedzanie tylko wtedy, gdy zostaje to prawdą po uwzględnieniu wszystkich sprawdzonych przesunięć. Dla dwóch wielkości, na przykład dwóch kwot, związek musi być widoczny i w zmianach w procentach, i w zmianach w liczbach: inaczej sam równy wzrost obu wyglądałoby na związek."
+      : "We compare year-on-year changes (per cent for levels, percentage points for rates), not the values themselves: two rising series always look linked even when nothing connects them, and the yearly change also removes the season. An indicator that is a change already, such as inflation, is taken as it is. Pearson correlation runs from −1 to 1; the shift in time checks whether the changes of one indicator come before the other's. Yearly changes in neighbouring periods resemble each other, so they count as fewer independent observations. We name a link only when chance would give so strong a correlation in fewer than 5 cases out of 100, and a leader only when that still holds after counting every shift we tried. For two amounts, such as two sums of money, the link has to show both in the changes in per cent and in the plain changes: otherwise steady growth of both would look like a link.",
   };
 }
 
