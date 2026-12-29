@@ -1,13 +1,13 @@
 name: Design steps
 
-# A pull request that changes a specification, design or backlog under .spec-engine/changes/ is refused when an earlier
+# This check is red when a pull request changes the specification, design or backlog of the product while an earlier
 # step is missing, changed or not approved (LIFECYCLE.md, step 2, in the framework repository, at a fixed commit).
-# A workflow of its own, so that it does not hold up the required check.
+# It is not a required check: GitHub reports a red result and still allows the merge.
 
 on:
   pull_request:
     paths:
-      - .spec-engine/changes/**
+      - .spec-engine/changes/zohelo-bi/**
 
 permissions:
   contents: read
@@ -26,18 +26,23 @@ jobs:
         with:
           fetch-depth: 0 # the check compares with main
           persist-credentials: false
+      - name: Get the check of the lab
+        env:
+          LINE_COMMIT: b4b883e794352c478d17b9c2214973c485f41729
+          LINE: ${{ runner.temp }}/line
+        run: |
+          set -euo pipefail
+          git init -q "$LINE"
+          git -C "$LINE" fetch -q --depth 1 https://github.com/rutkala-lab/spec-engine-template "$LINE_COMMIT"
+          git -C "$LINE" checkout -q FETCH_HEAD
+          (cd "$LINE" && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
       - name: Order of the design steps
         env:
           BASE_REF: ${{ github.base_ref }}
           GH_TOKEN: ${{ github.token }}
-          LINE_COMMIT: b4b883e794352c478d17b9c2214973c485f41729
+          LINE: ${{ runner.temp }}/line
         run: |
           set -euo pipefail
-          line="$RUNNER_TEMP/line"
-          git init -q "$line"
-          git -C "$line" fetch -q --depth 1 https://github.com/rutkala-lab/spec-engine-template "$LINE_COMMIT"
-          git -C "$line" checkout -q FETCH_HEAD
-          (cd "$line" && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
           gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
             --jq '.[] | select(.pull_request == null) | .number' > "$RUNNER_TEMP/issues"
           # Issues of the backlog that are done: their files are not compared with the repository again. Only issues
@@ -45,5 +50,5 @@ jobs:
           gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=closed&creator=zohelo-automation%5Bbot%5D&per_page=100" \
             --jq '.[] | select(.state_reason == "completed") | .body // "" | capture("<!-- task-id: (?<id>[A-Z]+-[0-9]+) -->").id' \
             > "$RUNNER_TEMP/finished"
-          node "$line/dist/src/gates/main.js" check --change .spec-engine/changes/zohelo-bi --issues "$RUNNER_TEMP/issues" \
+          node "$LINE/dist/src/gates/main.js" check --change .spec-engine/changes/zohelo-bi --issues "$RUNNER_TEMP/issues" \
             --finished "$RUNNER_TEMP/finished" --base "origin/$BASE_REF"
