@@ -21,7 +21,7 @@ page's footer.
 | `packages/design-template` | Design template files for code: tokens, component styles (`zt-*`), logos, docs. Rules: `docs/design-template.md`. |
 | `dashboards` | Domain dashboards as YAML (`domains/<domain>.yaml`, format v3) and the scorecards' official thresholds (`yardsticks.yaml`). Format: `docs/dashboards.md`. |
 | `tests/ui`, `tests/screen-reader` | Mandatory UI checks (`bun run test:ui`: axe, focus ring, widths, chart text) and real screen-reader runs (NVDA, VoiceOver). |
-| `ops/` | Cloudflare setup (`ensure-platform.ts`), the dashboard check, the API smoke test and the accessibility check used by the workflows; the sample data generator (`template/`). |
+| `ops/` | Cloudflare setup (`ensure-platform.ts`), the dashboard check, the API smoke test and the accessibility check used by the workflows; the sample data generator (`template/`); the roles of the [test users](https://github.com/rutkala-lab/spec-engine-template/tree/main/testers) (`testers.config.mjs`). |
 
 More in [docs/architecture.md](docs/architecture.md).
 
