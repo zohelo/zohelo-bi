@@ -106,7 +106,7 @@ jobs:
         # The program of the lab with its own browser and rules; ops/a11y.sh starts it, so that no key reaches it.
         id: a11y
         if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
-        uses: rutkala-lab/spec-engine-template/accessibility@3a2b9425455a7cc723e1b863e1aa2684ad59d5c4 # v1.0.0 of the accessibility check
+        uses: rutkala-lab/spec-engine-template/accessibility@c9905770d26ac8ff9dbdcf52e9f449af424c881c # v1.0.0 of the accessibility check
         with:
           run: "false"
       - name: Accessibility (WCAG 2.2 AA, keyboard focus, 320 px)
