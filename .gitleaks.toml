@@ -1,0 +1,12 @@
+# Exceptions of the search for keys (gitleaks). Add one only after making sure that the finding is no key.
+# All were checked on 29 Dec 2026.
+[extend]
+useDefault = true
+
+[[allowlists]]
+regexes = [
+  # names of entries in the storage of the browser, such as zohelo-bi.lang.v1
+  '''^zohelo-bi\.[a-z]+\.v[0-9]+$''',
+  # keys of KPIs and of a licence in sample data
+  '''^(price_m2_secondary|judges_per_100k|cc_by_3_0_igo_unctad)$''',
+]
