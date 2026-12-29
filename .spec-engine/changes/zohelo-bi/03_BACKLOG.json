@@ -2436,7 +2436,7 @@
       "ticket_id": "ACCESS-001",
       "title": "The portal is set up without the key of the query service",
       "release": 1,
-      "objective": "After DATA-001 no part of the portal uses STORAGE_LAKEHOUSE_CATALOG_READ_TOKEN. ops/ensure-platform.ts no longer sets it on the project and deletes the old value there (value null in the same call). The portal then holds one key pair, which only reads the published files.",
+      "objective": "After DATA-001 no part of the portal uses STORAGE_LAKEHOUSE_CATALOG_READ_TOKEN. In ops/ensure-platform.ts, the settings of the lab's shared Cloudflare setup, its value under pages.secrets becomes null, which deletes the old key at Cloudflare. The portal then holds one key pair, which only reads the published files.",
       "module": "Access and security",
       "feature": "Reading only",
       "requirements": ["ACC-03"],
@@ -2454,13 +2454,13 @@
       "acceptance_criteria_gherkin": [
         {
           "id": "S-ACCESS-001-1",
-          "given": "the settings that the script sends",
+          "given": "the settings in ops/ensure-platform.ts",
           "when": "they are read",
           "then": "the old key is null and the two keys that read published files are there",
           "examples": [
             {
-              "input": "body of PATCH /pages/projects/zohelo-bi",
-              "result": "STORAGE_LAKEHOUSE_CATALOG_READ_TOKEN: null; 2 entries of type secret_text"
+              "input": "pages.secrets of the default export",
+              "result": "STORAGE_LAKEHOUSE_CATALOG_READ_TOKEN: null; 2 entries with { env }"
             }
           ]
         }
@@ -2473,7 +2473,7 @@
       "ticket_id": "ACCESS-002",
       "title": "A store for the counts of faults is set up",
       "release": 1,
-      "objective": "ops/ensure-platform.ts adds the binding FAULTS of the kind analytics_engine_datasets with the name zohelo_bi_faults to production and previews. The free plan has room for it. Nothing writes to it before DATA-016.",
+      "objective": "ops/ensure-platform.ts, the settings of the lab's shared Cloudflare setup, names the binding FAULTS with the data set zohelo_bi_faults under pages.bindings.analytics_engine_datasets. The setup makes it for production and previews. The free plan has room for it. Nothing writes to it before DATA-016.",
       "module": "Access and security",
       "feature": "Sign-in",
       "requirements": ["REL-02"],
@@ -2485,19 +2485,19 @@
       "acceptance_criteria_gherkin": [
         {
           "id": "S-ACCESS-002-1",
-          "given": "the settings that the script sends",
+          "given": "the settings in ops/ensure-platform.ts",
           "when": "they are read",
           "then": "the binding is there for production and previews",
           "examples": [
             {
-              "input": "deployment_configs.production.analytics_engine_datasets",
+              "input": "pages.bindings.analytics_engine_datasets of the default export",
               "result": "{\"FAULTS\":{\"dataset\":\"zohelo_bi_faults\"}}"
             }
           ]
         },
         {
           "id": "S-ACCESS-002-2",
-          "given": "the script runs a second time",
+          "given": "the deploy runs a second time",
           "when": "it compares",
           "then": "nothing is changed",
           "examples": [
@@ -2668,7 +2668,7 @@
       "ticket_id": "ACCESS-003",
       "title": "Our own checks may sign in with their own key",
       "release": 1,
-      "objective": "ops/ensure-platform.ts adds a second rule to the sign-in of the portal, of the kind \"Service Auth\" (decision non_identity), that lets in the one service token whose number belongs to PORTAL_CHECK_CLIENT_ID. CHECK-012 gives this name to the step of the deploy. When it has no value the rule is not made and the script says so. The rule for persons stays as it is. The token itself is made by the owner (02_ARCH.md, section 7) and ends after a year.",
+      "objective": "ops/ensure-platform.ts, the settings of the lab's shared Cloudflare setup, gets access.tokens with the rule \"zohelo-bi checks\" and clientIds from the variable PORTAL_CHECK_CLIENT_ID. The setup then adds a second rule to the sign-in of the portal, of the kind \"Service Auth\" (decision non_identity), that lets in the one service token with this number. CHECK-012 gives this name to the step of the deploy. When it has no value the rule is not made and the setup says so. The rule for persons stays as it is. The token itself is made by the owner (02_ARCH.md, section 7) and ends after a year.",
       "module": "Access and security",
       "feature": "Sign-in",
       "requirements": ["ACC-01"],
@@ -2710,7 +2710,7 @@
           "examples": [
             {
               "input": "PORTAL_CHECK_CLIENT_ID empty",
-              "result": "\"no key for our checks: rule not made\", code 0"
+              "result": "\"PORTAL_CHECK_CLIENT_ID is empty: no rule for keys\", code 0"
             }
           ]
         }
@@ -2723,7 +2723,7 @@
       "ticket_id": "ACCESS-004",
       "title": "Every answer with figures needs a valid sign-in",
       "release": 1,
-      "objective": "apps/portal/functions/_middleware.ts runs before every address of the server part. The new file apps/portal/public/_routes.json names /api/* as the only addresses for which Cloudflare starts a program, so that pages and /assets are given without one and do not count against the daily number. The program lets a request through only when it carries a valid proof of sign-in (header Cf-Access-Jwt-Assertion): signed by a current key of our sign-in, for our portal, not expired. The function that checks it stands in ops/access/sign-in.ts and uses only the functions of the browser standard (crypto.subtle). Name of the sign-in and number of the portal are plain settings that ops/ensure-platform.ts sets. Requests to the host localhost (own computer, proofs) are not checked. When a setting is missing on any other host, the answer is 403.",
+      "objective": "apps/portal/functions/_middleware.ts runs before every address of the server part. The new file apps/portal/public/_routes.json names /api/* as the only addresses for which Cloudflare starts a program, so that pages and /assets are given without one and do not count against the daily number. The program lets a request through only when it carries a valid proof of sign-in (header Cf-Access-Jwt-Assertion): signed by a current key of our sign-in, for our portal, not expired. The function that checks it stands in ops/access/sign-in.ts and uses only the functions of the browser standard (crypto.subtle). Name of the sign-in and number of the portal are plain settings: ops/ensure-platform.ts names them under pages.vars as { from: \"team\" } and { from: \"audience\" }, and the lab's shared Cloudflare setup fills them in. Requests to the host localhost (own computer, proofs) are not checked. When a setting is missing on any other host, the answer is 403.",
       "module": "Access and security",
       "feature": "Sign-in",
       "requirements": ["SEC-01"],
@@ -2891,7 +2891,7 @@
       "ticket_id": "CHECK-012",
       "title": "A script opens the main pages after a deploy",
       "release": 1,
-      "objective": "ops/watch/pages.yaml lists the pages that must show a figure: /, /d, /d/poland, /explore, /catalogue, /analizy, /kpi/hicp_annual_rate, /przewodnik, each with the words or the kind of value it must show. ops/after-deploy/open-pages.mjs opens each one in a browser with the headers CF-Access-Client-Id and CF-Access-Client-Secret from PORTAL_CHECK_CLIENT_ID and PORTAL_CHECK_CLIENT_SECRET, waits at most 20 seconds for a figure and writes a result {page, good, cause, picture}. .github/workflows/deploy.yml starts it after the step \"Sign-in is enforced\" on main; the step \"Cloudflare setup\" of the same file, which starts ops/ensure-platform.ts, also gets PORTAL_CHECK_CLIENT_ID, so that the rule of ACCESS-003 is made. Before this issue starts the owner has made the service token and stored both parts (02_ARCH.md, section 7); ACCESS-003 lets it in.",
+      "objective": "ops/watch/pages.yaml lists the pages that must show a figure: /, /d, /d/poland, /explore, /catalogue, /analizy, /kpi/hicp_annual_rate, /przewodnik, each with the words or the kind of value it must show. ops/after-deploy/open-pages.mjs opens each one in a browser with the headers CF-Access-Client-Id and CF-Access-Client-Secret from PORTAL_CHECK_CLIENT_ID and PORTAL_CHECK_CLIENT_SECRET, waits at most 20 seconds for a figure and writes a result {page, good, cause, picture}. .github/workflows/deploy.yml starts it after the step \"Sign-in is enforced\" on main; the step \"Cloudflare setup\" of the same file, which reads its settings from ops/ensure-platform.ts, also gets PORTAL_CHECK_CLIENT_ID in its env, so that the rule of ACCESS-003 is made. Before this issue starts the owner has made the service token and stored both parts (02_ARCH.md, section 7); ACCESS-003 lets it in.",
       "module": "Checks and delivery",
       "feature": "Deploy and undo",
       "requirements": ["DEL-06"],
@@ -11809,7 +11809,7 @@
       "ticket_id": "ACCESS-011",
       "title": "Two groups of addresses can be opened, and only these",
       "release": 5,
-      "objective": "It starts only after the owner has written \"yes, open it\" on this issue, after ACCESS-010 has no open high finding. ops/ensure-platform.ts adds one exception to the sign-in for exactly these: /open, /open/*, /embed, /embed/* and /assets/* (the program of the page /embed; it holds no figure). Every other address stays closed. apps/portal/public/_routes.json also names /open and /open/*, and apps/portal/functions/_middleware.ts lets these two through without a sign-in. ops/access/every-address.ts knows the five as open and asks all others as before. Programs under /open do not exist yet; OPEN-002 makes them and proves that they give only published figures with their licence.",
+      "objective": "It starts only after the owner has written \"yes, open it\" on this issue, after ACCESS-010 has no open high finding. ops/ensure-platform.ts, the settings of the lab's shared Cloudflare setup, names under access.open exactly these paths, which the setup opens without a sign-in: /open, /open/*, /embed, /embed/* and /assets/* (the program of the page /embed; it holds no figure). Every other address stays closed. The lab has not tried access.open on a real account yet, so the first deploy is watched and every address is asked right after it. apps/portal/public/_routes.json also names /open and /open/*, and apps/portal/functions/_middleware.ts lets these two through without a sign-in. ops/access/every-address.ts knows the five as open and asks all others as before. Programs under /open do not exist yet; OPEN-002 makes them and proves that they give only published figures with their licence.",
       "module": "Access and security",
       "feature": "Sign-in",
       "requirements": ["ACC-01"],
@@ -12252,80 +12252,44 @@
       "ticket_id": "ACCESS-013",
       "title": "An account taken off the list loses access at once",
       "release": 6,
-      "objective": "Today an account that is taken off PORTAL_SIGNIN_ALLOWED_EMAILS keeps its open session for up to 24 hours. ops/ensure-platform.ts reads the accounts of the running rule for persons (field include of the policy \"zohelo portal sign-in\") before it writes the new rule, writes the rule and the sign-in of the portal as today, and then calls endSessions of the new file ops/access/end-sessions.ts. endSessions({call, account, policy, before, now}) compares both lists without regard to capital letters and spaces. When at least one account of before is not in now, it asks for all applications (GET /accounts/<account>/access/apps, 100 on a page, page after page) and calls POST /accounts/<account>/access/apps/<app>/revoke_tokens once for each one that has this rule among its policies, because our portals share the rule and the deploy of another portal would not notice the removal any more. Both go through the function call that ensure-platform.ts hands over. It then answers {removed, ended: true}. Else it calls nothing and answers {removed: 0, ended: false}. All readers then sign in once more (ADR-21). The new rule must not stand while old sessions go on: when anything between writing the rule and the end of endSessions fails, ensure-platform.ts writes the accounts of before back into the rule and stops the deploy with code 1, so that the next deploy sees the removal again. This is the function changeAccounts({call, account, policy, app, before, body, between}) of the same file, which writes the rule, runs between (the sign-in of the portal), and ends the sessions. What is printed holds numbers only, never an account. The session of 24 hours stays as it is.",
+      "objective": "Today an account that is taken off PORTAL_SIGNIN_ALLOWED_EMAILS keeps its open session for up to 24 hours. The lab's shared Cloudflare setup can end it at once; ops/ensure-platform.ts, its settings, switches that off with access.endSessions: false. This issue removes that line. From then on the setup compares the list of the running rule with the new one, without regard to capital letters and order. When an account is gone, it ends the sessions of every application that has the rule \"zohelo portal sign-in\", also those of our other portals. All readers then sign in once more (ADR-21). When that fails, the setup puts the accounts of before back into the rule and the deploy stops, so that the next deploy sees the removal again. What is printed holds numbers only, never an account. The session of 24 hours stays as it is. The lab tests this behaviour in its own repository (cloudflare/tests).",
       "module": "Access and security",
       "feature": "Sign-in",
       "requirements": ["ACC-09"],
       "depends_on": ["ACCESS-004", "CHECK-001"],
-      "target_files": ["ops/ensure-platform.ts", "ops/access/end-sessions.ts", "tests/proof/access/end-sessions.mjs"],
-      "new_files": ["ops/access/end-sessions.ts", "tests/proof/access/end-sessions.mjs"],
+      "target_files": ["ops/ensure-platform.ts"],
+      "new_files": [],
       "read": [],
-      "uses": ["tool: typescript", "tool: playwright", "tool: cloudflare-access", "key: PORTAL_SIGNIN_ALLOWED_EMAILS"],
+      "uses": ["tool: typescript", "tool: cloudflare-access", "key: PORTAL_SIGNIN_ALLOWED_EMAILS"],
       "acceptance_criteria_gherkin": [
         {
           "id": "S-ACCESS-013-1",
-          "given": "a list from which one of two accounts was taken",
-          "when": "endSessions runs",
-          "then": "the sessions of every application with this rule are ended once",
+          "given": "the settings in ops/ensure-platform.ts",
+          "when": "they are read",
+          "then": "nothing keeps the sessions of a removed account",
           "examples": [
             {
-              "input": "before a@example.com, b@example.com; now a@example.com; applications app-1 and app-2 with the rule, app-3 without it",
-              "result": "2 calls of revoke_tokens, for app-1 and app-2; {removed: 1, ended: true}"
+              "input": "access of the default export",
+              "result": "no endSessions; session \"24h\""
             }
           ]
         },
         {
           "id": "S-ACCESS-013-2",
-          "given": "the same accounts in another order and in capital letters",
-          "when": "endSessions runs",
-          "then": "nobody is signed out",
+          "given": "a list from which one account was taken",
+          "when": "the deploy runs",
+          "then": "the sessions of every application with this rule are ended and no account is printed",
           "examples": [
             {
-              "input": "before a@example.com, b@example.com; now B@example.com , a@example.com",
-              "result": "0 calls; {removed: 0, ended: false}"
-            }
-          ]
-        },
-        {
-          "id": "S-ACCESS-013-3",
-          "given": "an account is added",
-          "when": "endSessions runs",
-          "then": "nobody is signed out",
-          "examples": [
-            {
-              "input": "before a@example.com; now a@example.com, c@example.com",
-              "result": "0 calls; {removed: 0, ended: false}"
-            }
-          ]
-        },
-        {
-          "id": "S-ACCESS-013-4",
-          "given": "Cloudflare refuses the call",
-          "when": "endSessions runs",
-          "then": "it throws, so that the deploy stops, and the message names no account",
-          "examples": [
-            {
-              "input": "revoke_tokens answers with the error \"403 forbidden\"",
-              "result": "error \"sessions of 1 removed account could not be ended: 403 forbidden\""
-            }
-          ]
-        },
-        {
-          "id": "S-ACCESS-013-5",
-          "given": "a deploy that failed while ending the sessions",
-          "when": "changeAccounts runs a second time",
-          "then": "the removal is seen again and the sessions are ended",
-          "examples": [
-            {
-              "input": "before a, b; now a; first run: revoke_tokens fails; second run: it works",
-              "result": "after the first run the rule holds a and b; after the second only a, 1 successful call of revoke_tokens for the one application with the rule"
+              "input": "PORTAL_SIGNIN_ALLOWED_EMAILS with one account fewer; two applications with the rule",
+              "result": "\"1 account(s) removed, sessions of 2 application(s) ended\", code 0"
             }
           ]
         }
       ],
       "remove": [],
       "divide": [],
-      "started_by": ["ops/ensure-platform.ts"]
+      "started_by": []
     },
     {
       "ticket_id": "ACCESS-014",

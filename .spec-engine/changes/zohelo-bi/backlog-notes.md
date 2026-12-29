@@ -204,3 +204,7 @@ The charts are drawn by the chart library of the lab (ADR-20). CHART-001 and CHA
 ## Corrections of 29 December 2026: the shared statistics
 
 The methods of the analyses stand in the statistics of the lab, and new ones are written there; the pages, their words and their proof stay here. ANALYS-006 raises the commit for STL. ANALYS-017 is new and raises it for the six methods of ANALYS-008 to 013, which keep only their page and wait for it. ANALYS-007 and EXPLOR-025 name the functions in their text, because they can no longer be read here. Charts and statistics are one package, so every issue that raises the commit names it in both places. Checked by script only.
+
+## Corrections of 29 December 2026: the shared Cloudflare setup
+
+Since pull request 702, ops/ensure-platform.ts holds only settings, and the shared Cloudflare setup of the lab carries them out. ACCESS-001 to 004, ACCESS-011 and CHECK-012 now name the settings instead of the calls. ACCESS-013 becomes one line: the setup can already end the sessions of a removed account, puts the old accounts back when that fails, and is tested in the lab; the separate file ops/access/end-sessions.ts and its test are no longer needed.
