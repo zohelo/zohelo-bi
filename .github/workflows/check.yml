@@ -1,7 +1,7 @@
 name: Check
 
 # Every pull request: install from the lockfile, type check, check the dashboards, build, and smoke-test the API
-# locally (wrangler pages dev) against the real lakehouse with the catalog read token, then axe-core accessibility on the key pages with that data.
+# locally (wrangler pages dev) against the real lakehouse with the catalog read token, then the shared accessibility check of the lab on the key pages with that data.
 # Nothing is deployed and no Cloudflare setup runs.
 
 on:
@@ -78,7 +78,7 @@ jobs:
           STORAGE_LAKEHOUSE_BUCKET_NAME: ${{ vars.STORAGE_LAKEHOUSE_BUCKET_NAME }}
           STORAGE_LAKEHOUSE_CATALOG_READ_TOKEN: ${{ secrets.STORAGE_LAKEHOUSE_CATALOG_READ_TOKEN }}
         run: ops/smoke.sh
-      - name: Browser for the accessibility check
+      - name: Browser for the live screenshots
         # Playwright's Chromium at the version in bun.lock (zohelo-data#2499).
         if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
         run: bunx playwright install --with-deps chromium
@@ -102,13 +102,21 @@ jobs:
           name: live-screenshots
           path: live-screens/
           if-no-files-found: ignore
-      - name: Accessibility (axe-core, 1440 and 390 px)
+      - name: Shared accessibility check
+        # The program of the lab with its own browser and rules; ops/a11y.sh starts it, so that no key reaches it.
+        id: a11y
+        if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+        uses: rutkala-lab/spec-engine-template/accessibility@5b88e720b7dc2a4f0190e4390286ff99b75e5464 # v1.0.0 of the accessibility check
+        with:
+          run: 'false'
+      - name: Accessibility (WCAG 2.2 AA, keyboard focus, 320 px)
         # The pages with their data (ops/a11y.sh: wrangler pages dev with the read token, as the smoke
         # test; skipped where the smoke test is). Fails on serious or critical elements not in
         # ops/a11y-baseline.json and on pages that did not load; counts by rule and page go to the summary.
         if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
         timeout-minutes: 12
         env:
+          A11Y_CHECK: ${{ steps.a11y.outputs.program }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.PLATFORM_ACCOUNT_ID }}
           STORAGE_LAKEHOUSE_BUCKET_NAME: ${{ vars.STORAGE_LAKEHOUSE_BUCKET_NAME }}
           STORAGE_LAKEHOUSE_CATALOG_READ_TOKEN: ${{ secrets.STORAGE_LAKEHOUSE_CATALOG_READ_TOKEN }}
