@@ -9,7 +9,7 @@ updates:
     schedule:
       interval: weekly
     ignore: # versions of the lab are raised on purpose
-      - {dependency-name: "rutkala-lab/spec-engine-template*"}
+      - { dependency-name: "rutkala-lab/spec-engine-template*" }
     groups:
       actions:
         patterns: ["*"]

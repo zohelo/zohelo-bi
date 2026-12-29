@@ -6,7 +6,7 @@ on:
   pull_request:
     types: [closed]
   schedule:
-    - cron: '23 4 * * 1' # Mondays: every merged branch that was left behind
+    - cron: "23 4 * * 1" # Mondays: every merged branch that was left behind
   workflow_dispatch:
 permissions:
   contents: write
