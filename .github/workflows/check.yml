@@ -106,9 +106,9 @@ jobs:
         # The program of the lab with its own browser and rules; ops/a11y.sh starts it, so that no key reaches it.
         id: a11y
         if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
-        uses: rutkala-lab/spec-engine-template/accessibility@5b88e720b7dc2a4f0190e4390286ff99b75e5464 # v1.0.0 of the accessibility check
+        uses: rutkala-lab/spec-engine-template/accessibility@3a2b9425455a7cc723e1b863e1aa2684ad59d5c4 # v1.0.0 of the accessibility check
         with:
-          run: 'false'
+          run: "false"
       - name: Accessibility (WCAG 2.2 AA, keyboard focus, 320 px)
         # The pages with their data (ops/a11y.sh: wrangler pages dev with the read token, as the smoke
         # test; skipped where the smoke test is). Fails on serious or critical elements not in
