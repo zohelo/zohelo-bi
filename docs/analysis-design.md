@@ -41,7 +41,7 @@ wysoka". The method is named only in "Jak to policzono".
 | Czy te dwa wskaźniki idą razem? | two indicators of the same frequency | Pearson correlation of yearly changes, cross-correlation by lag | strength and direction of the link, which one leads and by how long |
 | Czy regiony się wyrównują? | one indicator across voivodeships or EU countries | sigma convergence (coefficient of variation), beta convergence (growth on starting level) | whether differences shrink, whether the weaker grew faster, half-life of the gap |
 
-Code: `packages/stats` (pure numeric functions, 10 tests against textbook values), `apps/portal/src/tpl/analysis/recipes.ts`
+Code: `packages/stats` (the [statistics of the lab](https://github.com/rutkala-lab/spec-engine-template/tree/main/stats) at a fixed commit: pure numeric functions, compared there with SciPy and statsmodels), `apps/portal/src/tpl/analysis/recipes.ts`
 (wording and guardrails, tested on the sample catalogue), `pages/Analysis.tsx`. A result is a link
 (`/analizy?r=forecast&i=avg_wage`), so it can be shared; charts copy to Excel like every other chart.
 
