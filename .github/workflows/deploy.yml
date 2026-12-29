@@ -74,12 +74,16 @@ jobs:
         if: github.ref == 'refs/heads/main' || inputs.data_mode != 'dummy'
         run: ops/check-live-build.sh
       - name: Cloudflare setup (Pages project, Access, domain)
+        # The shared program of the lab; ops/ensure-platform.ts holds only the settings.
+        uses: rutkala-lab/spec-engine-template/cloudflare@b78384246f05331b50f22514b549c8722bc357d3 # v1.1.0 of the Cloudflare setup
+        with:
+          config: ops/ensure-platform.ts
+          live: ${{ github.ref == 'refs/heads/main' }}
         env:
           # Lakehouse read-only key pair for the published layer (06_published/v1), set on the Pages project.
           STORAGE_ENDPOINT_URL: ${{ vars.STORAGE_ENDPOINT_URL }}
           STORAGE_LAKEHOUSE_READ_ACCESS_KEY: ${{ secrets.STORAGE_LAKEHOUSE_READ_ACCESS_KEY }}
           STORAGE_LAKEHOUSE_READ_SECRET_KEY: ${{ secrets.STORAGE_LAKEHOUSE_READ_SECRET_KEY }}
-        run: bun ops/ensure-platform.ts
       - name: Smoke test against the lakehouse
         run: ops/smoke.sh
       - name: Deploy
@@ -112,3 +116,11 @@ jobs:
         run: >-
           gh release create "bi-$(date -u +%Y%m%d-%H%M)" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
           --title "bi.zohelo.com $(date -u +%Y-%m-%d)" --generate-notes
+      - name: Every address is right and nothing else deploys the site (production)
+        # Red when Cloudflare publishes main from Git beside this workflow; says where to switch that off.
+        if: github.ref == 'refs/heads/main'
+        uses: rutkala-lab/spec-engine-template/cloudflare@b78384246f05331b50f22514b549c8722bc357d3 # v1.1.0 of the Cloudflare setup
+        with:
+          config: ops/ensure-platform.ts
+          live: "true"
+          after: "true"

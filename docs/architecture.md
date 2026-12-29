@@ -31,7 +31,7 @@ zohelo-data (GitHub Actions)                 zohelo-bi (Cloudflare)
 - **Dashboards** (`dashboards/domains/*.yaml`, `dashboards/yardsticks.yaml`): parsed to JSON at build time
   (`apps/portal/vite-yaml.ts`), validated on load and in CI (`ops/check-dashboards.ts`).
 - **Access**: a Cloudflare Access app over `bi.zohelo.com`, `zohelo-bi.pages.dev` and every preview subdomain
-  (`ops/ensure-platform.ts`); sign-in by one-time PIN to the allowed emails. The deploy fails when a hostname
+  (settings in `ops/ensure-platform.ts`, made by the lab's shared Cloudflare setup); sign-in by one-time PIN to the allowed emails. The deploy fails when a hostname
   answers without sign-in.
 - **Credentials**: organisation-level only (see the infrastructure doc). Workflows map them onto the names the
   tools read, in one block.
