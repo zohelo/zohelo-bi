@@ -6373,7 +6373,7 @@
       "ticket_id": "CHART-011",
       "title": "Every chart fits 360 pixels and can be read",
       "release": 2,
-      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (packages/stats/package.json names the same commit, because both are one package; bun.lock follows from it), and the proof shows that it works in the portal. In the library one rule for all kinds shortens and leaves out labels, no text is smaller than 11 pixels, and neighbouring lines differ by their dashes or by the shape of their points too. The colours follow in LOOK-007. The proof draws the sample of each of the 48 kinds at 360, 768 and 1440 pixels and asks: nothing is cut off, no text under 11 pixels, no two labels over each other, neighbouring lines with different dashes or shapes.",
+      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (packages/stats/package.json names the same commit, because both are one package; bun.lock follows from it), and the proof shows that it works in the portal. In the library one rule for all kinds shortens and leaves out labels, no text is smaller than 11 pixels, and each coloured line of a chart with two or more has its own point shape (circle, square, triangle, diamond, cross) in the drawing, the legend and at the pointer. The lines stay solid, because dashes mean a forecast, a trend or a reference. Two shapes at the ends of lines do not cover each other, and a narrow chart still has enough shapes to follow each line. The colours follow in LOOK-007. The proof draws the sample of each of the 48 kinds at 360, 768 and 1440 pixels and asks: nothing is cut off, no text under 11 pixels, no two labels over each other, coloured lines with different point shapes.",
       "module": "Charts",
       "feature": "Readable everywhere",
       "requirements": ["CHA-02"],
@@ -6415,7 +6415,7 @@
           "examples": [
             {
               "input": "one line chart with 5 series",
-              "result": "5 different pairs of dash and point shape"
+              "result": "5 solid lines with 5 different point shapes"
             }
           ]
         }
@@ -6428,7 +6428,7 @@
       "ticket_id": "LOOK-007",
       "title": "Chart colours can be told apart by everybody",
       "release": 2,
-      "objective": "The five colours of series in packages/design-template/tokens.json lie 4 to 9 points of lightness apart, and the third, fourth and fifth have less than 3 to 1 against white. For a reader with the most common colour blindness the third and the fifth nearly meet. The new colours: series-1 #1359c3, series-2 #db5d42, series-3 #04573f, series-4 #d57f00, series-5 #bb358d. They were searched so that every pair differs, not only neighbours, because any two lines can cross. They come right after the dashes and shapes of CHART-011, in the same release. packages/design-template/tokens.css, which repeats the list, gets the same values. The remarks \"Below 3:1\" of the three colours go, also in packages/design-template/docs/04-chart-library.md. The steps of maps (seq-1 to seq-5) stay as they are.",
+      "objective": "The five colours of series in packages/design-template/tokens.json lie 4 to 9 points of lightness apart, and the third, fourth and fifth have less than 3 to 1 against white. For a reader with the most common colour blindness the third and the fifth nearly meet. The new colours: series-1 #1359c3, series-2 #db5d42, series-3 #04573f, series-4 #d57f00, series-5 #bb358d. They were searched so that every pair differs, not only neighbours, because any two lines can cross. They come right after the point shapes of CHART-011, in the same release, with a version of the chart library that writes white text on the dark ones (series-1, series-3, series-5): text on a coloured area has at least 4.5 to 1. packages/design-template/tokens.css, which repeats the list, gets the same values. The remarks \"Below 3:1\" of the three colours go, also in packages/design-template/docs/04-chart-library.md. The steps of maps (seq-1 to seq-5) stay as they are.",
       "module": "Look and accessibility",
       "feature": "Usable by everybody",
       "requirements": ["LOO-03"],
