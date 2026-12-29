@@ -75,7 +75,7 @@ jobs:
         run: ops/check-live-build.sh
       - name: Cloudflare setup (Pages project, Access, domain)
         # The shared program of the lab; ops/ensure-platform.ts holds only the settings.
-        uses: rutkala-lab/spec-engine-template/cloudflare@b31267dfd479afc20192a08017d564eafbd944e9 # v1.0.0 of the Cloudflare setup
+        uses: rutkala-lab/spec-engine-template/cloudflare@b78384246f05331b50f22514b549c8722bc357d3 # v1.1.0 of the Cloudflare setup
         with:
           config: ops/ensure-platform.ts
           live: ${{ github.ref == 'refs/heads/main' }}
@@ -116,3 +116,11 @@ jobs:
         run: >-
           gh release create "bi-$(date -u +%Y%m%d-%H%M)" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
           --title "bi.zohelo.com $(date -u +%Y-%m-%d)" --generate-notes
+      - name: Every address is right and nothing else deploys the site (production)
+        # Red when Cloudflare publishes main from Git beside this workflow; says where to switch that off.
+        if: github.ref == 'refs/heads/main'
+        uses: rutkala-lab/spec-engine-template/cloudflare@b78384246f05331b50f22514b549c8722bc357d3 # v1.1.0 of the Cloudflare setup
+        with:
+          config: ops/ensure-platform.ts
+          live: "true"
+          after: "true"
