@@ -26,8 +26,9 @@ zohelo-data (GitHub Actions)                 zohelo-bi (Cloudflare)
   routes over the Gold metrics tables were removed with those tables (zohelo-data #3609).
 - **Semantic** (`packages/semantic`): the published-file contracts (v1 and v2), the dashboard format v3 and
   yardsticks validators.
-- **Visuals** (`packages/visuals`): the chart library (`ZChart`), no portal logic. The guide's samples are a
-  separate entry (`@zohelo/visuals/samples`) so pages that draw charts do not carry them.
+- **Visuals** (`packages/visuals`): the charts (`ZChart`), no portal logic. They are drawn by the
+  [chart library of the lab](https://github.com/rutkala-lab/spec-engine-template/tree/main/charts) at the commit in `packages/visuals/package.json`;
+  here stand only the map of Poland, three texts and the names the portal uses. The guide's samples are a separate entry (`@zohelo/visuals/samples`) so pages that draw charts do not carry them.
 - **Dashboards** (`dashboards/domains/*.yaml`, `dashboards/yardsticks.yaml`): parsed to JSON at build time
   (`apps/portal/vite-yaml.ts`), validated on load and in CI (`ops/check-dashboards.ts`).
 - **Access**: a Cloudflare Access app over `bi.zohelo.com`, `zohelo-bi.pages.dev` and every preview subdomain

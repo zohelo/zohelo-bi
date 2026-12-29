@@ -1,7 +1,7 @@
 # Chart library
 
 38 chart types (37 charts of `@zohelo/visuals` and the KPI tile). Every type belongs to one **style family** — the same
-zohelo layout and tokens, four ways of telling numbers (`CHART_FAMILY` in `packages/visuals/src/z/families.ts`) — and
+zohelo layout and tokens, four ways of telling numbers (`CHART_FAMILY` in the [chart library of the lab](https://github.com/rutkala-lab/spec-engine-template/tree/main/charts)) — and
 to one **job** (what the chart must show: FT Visual Vocabulary groups with ONS guidance). The guide page
 (Przewodnik → Biblioteka wykresów) groups by style or by job; the explorer's chart picker groups by style. Each type
 has a live sample and its when / avoid / colour rules; `kit/zchart.js` remains the reference for the first 21.

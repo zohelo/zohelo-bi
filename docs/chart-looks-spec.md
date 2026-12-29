@@ -4,7 +4,7 @@
 specification of what was built on branch `worktree-agent-a9358e92d92520743` (looks v3): the model, the UI, the
 settings and looks per type, the rules and what was left out on purpose. Code: `apps/portal/src/tpl/explore/looks.ts`
 (registry), `LookBar.tsx` (strip and pane), `LookGlyph.tsx` (glyphs), `view.ts` (build and apply), engine options in
-`packages/visuals/src/z/types.ts` (`ZOptions`).
+`charts/src/types.ts` (`ChartOptions`) of the chart library of the lab.
 
 ## 1. The model: garment, outfit, accessories
 

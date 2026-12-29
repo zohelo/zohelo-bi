@@ -20,7 +20,7 @@ opening it in a browser; quality bar: looks and behaves like a finished product,
   geoName, memberName, sourceName, kpiName), `ui/blocks.tsx` (PageHeader, PageTabs, Segmented, Sr, KpiTile,
   ChartCard, ChartState, ActionMenu, StatusTag, Sparkline), `ui/TableView.tsx`, `ui/icons.tsx`,
   `pages/Overview.tsx` (a finished example page: copy its patterns).
-- Chart library contract: `packages/visuals/src/z/types.ts` (`ZChart`, `ZChartData`, `CHART_TYPES`,
+- Chart library contract: `charts/src/types.ts` of the lab's chart library, used through `packages/visuals` (`ZChart`, `ZChartData`, `CHART_TYPES`,
   `toTable`, `legendItems`). Until the chart agent delivers, `ZChart` is a placeholder; code against the contract.
 
 ## Hard rules (from the design template; violations are defects)

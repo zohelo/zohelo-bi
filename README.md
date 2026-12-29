@@ -16,7 +16,7 @@ page's footer.
 |---|---|
 | `apps/portal` | The portal (React + Vite; pages in `src/tpl`, data providers in `src/data`) and its query API (`functions/api`, Cloudflare Pages Functions over R2 SQL and the published layer). |
 | `packages/semantic` | The published-file contracts (v1 and v2 validators), the dashboard format v3 and yardsticks validators, xlsx export. |
-| `packages/visuals` | The chart library (`ZChart`, 48 chart types in four style families); `@zohelo/visuals/samples` holds the documented examples the guide draws. |
+| `packages/visuals` | The charts (`ZChart`, 48 chart types in four style families), drawn by the [chart library of the lab](https://github.com/rutkala-lab/spec-engine-template/tree/main/charts) at a fixed commit; `@zohelo/visuals/samples` holds the documented examples the guide draws. |
 | `packages/stats` | Statistics for the analyses (trend, season, forecast, relationship, convergence). |
 | `packages/design-template` | Design template files for code: tokens, component styles (`zt-*`), logos, docs. Rules: `docs/design-template.md`. |
 | `dashboards` | Domain dashboards as YAML (`domains/<domain>.yaml`, format v3) and the scorecards' official thresholds (`yardsticks.yaml`). Format: `docs/dashboards.md`. |

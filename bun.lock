@@ -57,6 +57,9 @@
     },
     "packages/visuals": {
       "name": "@zohelo/visuals",
+      "dependencies": {
+        "@rutkala-lab/parts": "github:rutkala-lab/spec-engine-template#fc1120c0809ebe0090fa0d12a68855b7dabd3de6",
+      },
       "devDependencies": {
         "@types/react": "19.3.0",
         "react": "19.3.1",
@@ -344,6 +347,8 @@
     "@rollup/rollup-win32-x64-gnu": ["@rollup/rollup-win32-x64-gnu@4.65.1", "", { "os": "win32", "cpu": "x64" }, "sha512-+KN8HIr88vN59JNxlrM2fMimzY43Y0lQB7+0xdVsFbvFCAA74CLKCdfzIHzzvndJryBc94Pm+MvwtukKjaS2ug=="],
 
     "@rollup/rollup-win32-x64-msvc": ["@rollup/rollup-win32-x64-msvc@4.65.1", "", { "os": "win32", "cpu": "x64" }, "sha512-+Y1Sd49cSDq60UOl8/U2HI0ebUvnSl/hDhMHQn+ouw17yb8fYwMWIazzJ4JFpSkjPE7sj5NTNSX9IoyEqcFfyQ=="],
+
+    "@rutkala-lab/parts": ["assembly-line@github:rutkala-lab/spec-engine-template#fc1120c", { "peerDependencies": { "react": ">=19" }, "optionalPeers": ["react"] }, "rutkala-lab-spec-engine-template-fc1120c", "sha512-WDf0dN6frLAdkVo7mkYdSW59+iJlmAB+c6mAisKUwcq+uYaDjF3VCV46jgr/0gT4UiBcHXHTTRhCtGhsnVwBAg=="],
 
     "@sindresorhus/is": ["@sindresorhus/is@7.2.0", "", {}, "sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw=="],
 

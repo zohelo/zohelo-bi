@@ -18,6 +18,7 @@ updates:
     schedule:
       interval: weekly
     ignore:
+      - dependency-name: "@rutkala-lab/parts" # versions of the lab are raised on purpose
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
     groups:

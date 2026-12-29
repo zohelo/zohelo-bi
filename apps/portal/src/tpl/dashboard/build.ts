@@ -2,7 +2,7 @@
 // Two pure steps so the page can fetch in between and tests can run without React:
 //   planCard(card, cat, state)        → which series to fetch (or why the card cannot be drawn)
 //   buildCard(plan, results, cat, lang) → ZChartData, the subtitle, and the finding tokens for the title
-// Encoding per type follows packages/visuals/src/z/types.ts (x = period for time charts, x = category key for
+// Encoding per type follows charts/src/types.ts of the lab (x = period for time charts, x = category key for
 // category charts, scatter ids "x"/"y", one series for bullet and waterfall, one series per indicator for the
 // sparkline table, one series per member plus the KPI's total for contributions).
 

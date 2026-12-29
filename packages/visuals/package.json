@@ -3,8 +3,11 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
+    ".": "./src/index.tsx",
     "./samples": "./src/samples.ts"
+  },
+  "dependencies": {
+    "@rutkala-lab/parts": "github:rutkala-lab/spec-engine-template#fc1120c0809ebe0090fa0d12a68855b7dabd3de6"
   },
   "peerDependencies": {
     "react": "19.3.1"
