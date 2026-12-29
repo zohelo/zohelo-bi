@@ -391,140 +391,77 @@
       "started_by": []
     },
     {
-      "ticket_id": "CHART-001",
-      "title": "Divide drawMore.tsx",
+      "ticket_id": "CHART-002",
+      "title": "A map shows shares, a total is shown as circles",
       "release": 1,
-      "objective": "packages/visuals/src/z/drawMore.tsx has more than 500 lines (MNT-01). It is divided: areas and combined charts into drawArea.tsx, stacks and treemaps into drawStack.tsx, bump, lollipop, dots and the ranking table into drawRank.tsx, the real map into drawMap.tsx; the box plot stays. The old file keeps its address and hands out the same names as before, so that no other file changes. Nothing a reader sees changes.",
+      "objective": "packages/visuals/src/maps/mapKind.ts decides from the unit and the way of adding up how a map may be drawn: mapKind(aggregation, unit) answers \"filled\" for a rate, share, index, mean or a value per person, and \"circles\" for a total. mapType(type, aggregation, unit) answers the type of chart to draw: \"symbol-map\" for circles, else the type it was asked for (\"choropleth\" or \"tile-map\"). The chart library draws \"symbol-map\" already: empty areas and circles whose area follows the value, with a table of the same numbers. packages/visuals/src/index.tsx hands both functions out.",
       "module": "Charts",
-      "feature": "One library of charts",
-      "requirements": ["MNT-01"],
+      "feature": "No wrong charts",
+      "requirements": ["CHA-05"],
       "depends_on": [],
-      "target_files": [
-        "packages/visuals/src/z/drawMore.tsx",
-        "packages/visuals/src/z/parts/drawArea.tsx",
-        "packages/visuals/src/z/parts/drawStack.tsx",
-        "packages/visuals/src/z/parts/drawRank.tsx",
-        "packages/visuals/src/z/parts/drawMap.tsx"
-      ],
-      "new_files": [
-        "packages/visuals/src/z/parts/drawArea.tsx",
-        "packages/visuals/src/z/parts/drawStack.tsx",
-        "packages/visuals/src/z/parts/drawRank.tsx",
-        "packages/visuals/src/z/parts/drawMap.tsx"
-      ],
+      "target_files": ["packages/visuals/src/index.tsx", "packages/visuals/src/maps/mapKind.ts"],
+      "new_files": ["packages/visuals/src/maps/mapKind.ts"],
       "read": [],
       "uses": ["tool: typescript"],
       "acceptance_criteria_gherkin": [
         {
-          "id": "S-CHART-001-1",
-          "given": "the pages of tests/ui/pages.json before and after the change",
-          "when": "the checks of the interface run",
-          "then": "every page passes and no file made here is longer than 500 lines",
-          "examples": [
-            {
-              "input": "wc -l of drawMore.tsx and its 4 new parts",
-              "result": "each at most 500; before it was one file"
-            }
-          ]
-        },
-        {
-          "id": "S-CHART-001-2",
-          "given": "every name that the file hands out today",
-          "when": "another file asks for it at the old address",
-          "then": "it gets the same thing",
-          "examples": [
-            {
-              "input": "bun run check, bun run lint, bun run test",
-              "result": "all pass, without a change in any other file"
-            }
-          ]
-        }
-      ],
-      "remove": [],
-      "divide": ["packages/visuals/src/z/drawMore.tsx"],
-      "started_by": ["packages/visuals/src/z/drawMore.tsx"]
-    },
-    {
-      "ticket_id": "CHART-002",
-      "title": "A map shows shares, a total is shown as circles",
-      "release": 1,
-      "objective": "packages/visuals/src/maps/mapKind.ts decides from unit and way of adding up how a map may be drawn: \"filled\" for a rate, share, index, mean or a value per person, \"circles\" for a total. drawChoropleth in packages/visuals/src/z/parts/drawMap.tsx draws circles whose area follows the value when the chart says circles: true (new field in packages/visuals/src/z/types.ts). The table of the same numbers is as before.",
-      "module": "Charts",
-      "feature": "No wrong charts",
-      "requirements": ["CHA-05"],
-      "depends_on": ["CHART-001"],
-      "target_files": [
-        "packages/visuals/src/z/types.ts",
-        "packages/visuals/src/z/parts/drawMap.tsx",
-        "packages/visuals/src/maps/mapKind.ts",
-        "packages/visuals/src/maps/circles.tsx"
-      ],
-      "new_files": ["packages/visuals/src/maps/mapKind.ts", "packages/visuals/src/maps/circles.tsx"],
-      "read": ["packages/visuals/src/z/tiles.ts"],
-      "uses": ["tool: typescript", "package: react"],
-      "acceptance_criteria_gherkin": [
-        {
           "id": "S-CHART-002-1",
-          "given": "the number of inhabitants of the voivodeships",
-          "when": "the map is drawn",
+          "given": "the number of inhabitants of the voivodeships, aggregation \"sum\", a unit without \"per\"",
+          "when": "the map is drawn with the type that mapType names",
           "then": "the areas are empty and circles show the size",
           "examples": [
             {
-              "input": "PL-14: 5.5 million, PL-08: 0.98 million",
+              "input": "mapKind of sum, persons",
+              "result": "\"circles\""
+            },
+            {
+              "input": "mapType of \"choropleth\", sum, persons",
+              "result": "\"symbol-map\""
+            },
+            {
+              "input": "PL-14: 5.5 million, PL-08: 0.98 million, 16 values",
               "result": "16 circles, area of PL-14 is 5.6 times that of PL-08"
             }
           ]
         },
         {
           "id": "S-CHART-002-2",
-          "given": "an unemployment rate",
-          "when": "the map is drawn",
+          "given": "a figure that is not a total",
+          "when": "the map is drawn with the type that mapType names",
           "then": "the areas are filled as before",
           "examples": [
             {
-              "input": "unit is_rate true",
-              "result": "no circle, 16 filled areas"
-            }
-          ]
-        },
-        {
-          "id": "S-CHART-002-3",
-          "given": "aggregation \"sum\" and a unit without \"per\"",
-          "when": "mapKind is asked",
-          "then": "it says circles",
-          "examples": [
-            {
-              "input": "sum, persons",
-              "result": "\"circles\""
+              "input": "mapKind of mean, pln",
+              "result": "\"filled\""
             },
             {
-              "input": "mean, pln",
-              "result": "\"filled\""
+              "input": "mapType of \"tile-map\", unit is_rate true",
+              "result": "\"tile-map\""
+            },
+            {
+              "input": "\"choropleth\", unit is_rate true, 16 values",
+              "result": "no circle, 16 filled areas"
             }
           ]
         }
       ],
       "remove": [],
       "divide": [],
-      "started_by": ["packages/visuals/src/z/parts/drawMap.tsx"]
+      "started_by": ["packages/visuals/src/index.tsx"]
     },
     {
       "ticket_id": "CHART-003",
       "title": "At most eight lines, and it says how many were left out",
       "release": 1,
-      "objective": "packages/visuals/src/z/parts/chooseLines.ts: chooseLines(series, highlight) keeps at most 8 series: the highlighted one, Poland, the EU, then the highest and the lowest last values in turn; it returns the kept ones and the number left out. ZChart uses it for lines over time and for areas, and draws a sentence under the chart: \"8 of 16 shown\". The table keeps all series. Charts drawn as small panels are not touched.",
+      "objective": "packages/visuals/src/parts/chooseLines.ts: chooseLines(series, highlight) keeps at most 8 series: the highlighted one, Poland, the EU, then the highest and the lowest last values in turn; it returns the kept ones and the number left out. In packages/visuals/src/index.tsx the functions ZChart and legendItems use it for lines over time (\"line-highlight\", \"line-band\") and for \"area\", and ZChart draws a sentence under the chart in a p of the class zc-legend: \"8 of 16 shown\", in Polish \"Pokazano 8 z 16\". toTable keeps all series. Charts drawn as small panels are not touched.",
       "module": "Charts",
       "feature": "No wrong charts",
       "requirements": ["CHA-06"],
       "depends_on": [],
-      "target_files": [
-        "packages/visuals/src/z/ZChart.tsx",
-        "packages/visuals/src/z/zchart.css",
-        "packages/visuals/src/z/parts/chooseLines.ts"
-      ],
-      "new_files": ["packages/visuals/src/z/parts/chooseLines.ts"],
-      "read": ["packages/visuals/src/z/types.ts"],
-      "uses": ["tool: typescript", "format: css", "package: react"],
+      "target_files": ["packages/visuals/src/index.tsx", "packages/visuals/src/parts/chooseLines.ts"],
+      "new_files": ["packages/visuals/src/parts/chooseLines.ts"],
+      "read": [],
+      "uses": ["tool: typescript", "package: react"],
       "acceptance_criteria_gherkin": [
         {
           "id": "S-CHART-003-1",
@@ -553,7 +490,7 @@
       ],
       "remove": [],
       "divide": [],
-      "started_by": ["packages/visuals/src/z/ZChart.tsx"]
+      "started_by": ["packages/visuals/src/index.tsx"]
     },
     {
       "ticket_id": "FRAME-005",
@@ -1151,15 +1088,15 @@
       "ticket_id": "CHART-005",
       "title": "A chart that is given different units refuses to mix them",
       "release": 1,
-      "objective": "ZChart gets the unit per series (field unit of ZSeries). When a chart with one scale (lines, columns, bars, ranking, map) gets series whose units differ, it draws only those of the main unit and puts the names of the others under the chart, as a last guard behind mayCompare (TRUST-001). The table shows each series with its own unit.",
+      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (bun.lock follows from it), and the proof shows that it works in the portal. When a chart with one scale (lines, columns, bars, ranking, map) gets series whose field unit differs, it draws only those of the main unit and puts the names of the others under the chart, as a last guard behind mayCompare (TRUST-001). The table shows each series with its own unit.",
       "module": "Charts",
       "feature": "No wrong charts",
       "requirements": ["CHA-06"],
-      "depends_on": ["CHART-003", "CHECK-001"],
-      "target_files": ["packages/visuals/src/z/ZChart.tsx", "tests/proof/charts/one-unit.mjs"],
+      "depends_on": ["CHECK-001", "TRUST-001"],
+      "target_files": ["packages/visuals/package.json", "tests/proof/charts/one-unit.mjs"],
       "new_files": ["tests/proof/charts/one-unit.mjs"],
-      "read": ["packages/visuals/src/z/types.ts"],
-      "uses": ["tool: typescript", "tool: playwright", "package: react"],
+      "read": ["packages/visuals/src/index.tsx"],
+      "uses": ["tool: typescript", "tool: bun", "tool: playwright"],
       "acceptance_criteria_gherkin": [
         {
           "id": "S-CHART-005-1",
@@ -1688,14 +1625,14 @@
       "ticket_id": "CHECK-003",
       "title": "The check of a pull request runs without production keys",
       "release": 1,
-      "objective": "Code that nobody has approved yet must not run beside keys (ADR-10). In .github/workflows/check.yml the steps \"Smoke test against the lakehouse\", \"Live screenshots\" with its upload, and \"Accessibility\" with ops/a11y.sh go. In their place stand \"bun run proof\" and the accessibility check ops/a11y.mjs on the server of tests/proof/run/serve.ts with the wide set. The file then names no secret except the token GitHub gives to every run. Pull requests of the update robot get the same steps.",
+      "objective": "Code that nobody has approved yet must not run beside keys (ADR-10). In .github/workflows/check.yml the steps \"Smoke test against the lakehouse\", \"Live screenshots\" with its upload, and \"Accessibility\" with ops/a11y.sh go. In their place stand \"bun run proof\" and the shared accessibility check of the lab, which the file prepares today already, with ops/a11y.config.mjs on the server of tests/proof/run/serve.ts with the wide set. The file then names no secret except the token GitHub gives to every run. Pull requests of the update robot get the same steps.",
       "module": "Checks and delivery",
       "feature": "Checks before a merge",
       "requirements": ["DEL-01"],
       "depends_on": ["CHECK-001", "CHECK-002"],
       "target_files": [".github/workflows/check.yml"],
       "new_files": [],
-      "read": ["tests/proof/run/serve.ts", "ops/a11y.mjs", "ops/a11y.sh"],
+      "read": ["tests/proof/run/serve.ts", "ops/a11y.config.mjs", "ops/a11y.sh"],
       "uses": ["format: yaml", "tool: github-actions", "package: playwright", "tool: bun"],
       "acceptance_criteria_gherkin": [
         {
@@ -1743,14 +1680,14 @@
       "ticket_id": "LOOK-002",
       "title": "The accessibility check runs on stored files only",
       "release": 1,
-      "objective": "CHECK-003 starts ops/a11y.mjs on the server of the proofs. ops/a11y.config.mjs names the addresses that the wide set of stored files answers. The check knows a lost page by its title; notFound in ops/a11y.config.mjs gets the two new titles of FRAME-007: \"Tej strony nie ma albo ma nowy adres.\" and \"This page does not exist or has moved.\" The remark that names ops/a11y.sh goes.",
+      "objective": "CHECK-003 starts the shared accessibility check of the lab on the server of the proofs. ops/a11y.config.mjs names the addresses that the wide set of stored files answers. The check knows a lost page by its title; notFound in ops/a11y.config.mjs gets the two new titles of FRAME-007: \"Tej strony nie ma albo ma nowy adres.\" and \"This page does not exist or has moved.\" The remark that names ops/a11y.sh goes.",
       "module": "Look and accessibility",
       "feature": "Usable by everybody",
       "requirements": ["LOO-03"],
       "depends_on": ["CHECK-003", "FRAME-007"],
       "target_files": ["ops/a11y.config.mjs"],
       "new_files": [],
-      "read": ["ops/a11y.mjs"],
+      "read": [],
       "uses": ["tool: typescript"],
       "acceptance_criteria_gherkin": [
         {
@@ -1761,7 +1698,7 @@
           "examples": [
             {
               "input": "all addresses of ops/a11y.config.mjs",
-              "result": "0 pages \"did not load\""
+              "result": "\"pages that did not load: 0\""
             }
           ]
         },
@@ -1896,7 +1833,7 @@
       "ticket_id": "CHECK-006",
       "title": "A long file is divided before it is changed",
       "release": 1,
-      "objective": "ops/checks/rules/file-length.ts reports a program or style file that the pull request changes (git diff against the branch it goes to) and that has more than 500 lines afterwards. Files that are lists of samples or texts do not count: apps/portal/src/data/dummyCatalog.ts, packages/visuals/src/z/samples.ts, samplesExtra.ts, samplesVariants.ts, apps/portal/src/tpl/guide/chartKinds.ts and ops/template/kpis.py, named in the rule.",
+      "objective": "ops/checks/rules/file-length.ts reports a program or style file that the pull request changes (git diff against the branch it goes to) and that has more than 500 lines afterwards. Files that are lists of samples or texts do not count: apps/portal/src/data/dummyCatalog.ts, apps/portal/src/tpl/guide/chartKinds.ts and ops/template/kpis.py, named in the rule.",
       "module": "Checks and delivery",
       "feature": "Tidy repository",
       "requirements": ["MNT-01"],
@@ -1932,12 +1869,12 @@
         },
         {
           "id": "S-CHECK-006-3",
-          "given": "a pull request that adds a sample to samples.ts",
+          "given": "a pull request that adds an indicator to dummyCatalog.ts",
           "when": "the rules run",
           "then": "nothing is reported",
           "examples": [
             {
-              "input": "packages/visuals/src/z/samples.ts with 1,250 lines",
+              "input": "apps/portal/src/data/dummyCatalog.ts with 6,840 lines",
               "result": "code 0"
             }
           ]
@@ -4295,7 +4232,7 @@
       "ticket_id": "DASH-008",
       "title": "Cards never mix units",
       "release": 1,
-      "objective": "areaCards.ts and timeCards.ts ask mayCompare (TRUST-001) for rankings, maps, dumbbells, reference lines and lines of several areas. What does not fit is left out and named in the note of the card. A total on a map is drawn as circles (CHART-002).",
+      "objective": "areaCards.ts and timeCards.ts ask mayCompare (TRUST-001) for rankings, maps, dumbbells, reference lines and lines of several areas. What does not fit is left out and named in the note of the card. A map takes the type that mapType (CHART-002) names, so a total is drawn as circles.",
       "module": "Dashboards",
       "feature": "Written in readable files",
       "requirements": ["DAS-01"],
@@ -4329,7 +4266,7 @@
           "examples": [
             {
               "input": "population_total, tile-map",
-              "result": "circles: true"
+              "result": "type \"symbol-map\""
             }
           ]
         },
@@ -5019,7 +4956,7 @@
       "ticket_id": "EXPLOR-008",
       "title": "The explorer draws totals as circles and at most eight lines",
       "release": 1,
-      "objective": "For the kinds \"map\" and \"choro\" the view sets circles when the indicator is a total (CHART-002). For lines with more than 8 series the chart shows 8 and says so (CHART-003), and the view offers \"show as small panels\" as one button.",
+      "objective": "For the kinds \"map\" and \"choro\" the view takes the type that mapType (CHART-002) names, so a total is drawn as circles. For lines with more than 8 series the chart shows 8 and says so (CHART-003), and the view offers \"show as small panels\" as one button.",
       "module": "Explorer",
       "feature": "Build a view",
       "requirements": ["EXP-01"],
@@ -6433,259 +6370,66 @@
       "started_by": []
     },
     {
-      "ticket_id": "CHART-006",
-      "title": "Divide drawOther.tsx",
+      "ticket_id": "LOOK-007",
+      "title": "Neighbouring colours of charts differ in lightness",
       "release": 2,
-      "objective": "packages/visuals/src/z/drawOther.tsx has more than 500 lines (MNT-01). It is divided: stacks, segments, pyramid and histogram into drawShares.tsx, scatter and its labels into drawScatter.tsx, classes, map of tiles and heat map into drawTiles.tsx; the table with small lines stays. The old file keeps its address and hands out the same names as before, so that no other file changes. Nothing a reader sees changes.",
-      "module": "Charts",
-      "feature": "One library of charts",
-      "requirements": ["MNT-01"],
-      "depends_on": [],
+      "objective": "The five colours of series in packages/design-template/tokens.json lie 4 to 9 points of lightness apart, and the third, fourth and fifth have less than 3 to 1 against white. The hues stay, four colours get darker: series-1 #2468ba, series-2 #eb6834 as today, series-3 #127653, series-4 #c48500, series-5 #c72360. packages/design-template/tokens.css, which repeats the list, gets the same values. The remarks \"Below 3:1\" of the three colours go, also in packages/design-template/docs/04-chart-library.md. The steps of maps (seq-1 to seq-5) stay as they are.",
+      "module": "Look and accessibility",
+      "feature": "Usable by everybody",
+      "requirements": ["LOO-03"],
+      "depends_on": ["CHECK-001"],
       "target_files": [
-        "packages/visuals/src/z/drawOther.tsx",
-        "packages/visuals/src/z/parts/drawShares.tsx",
-        "packages/visuals/src/z/parts/drawScatter.tsx",
-        "packages/visuals/src/z/parts/drawTiles.tsx"
+        "packages/design-template/tokens.json",
+        "packages/design-template/tokens.css",
+        "packages/design-template/docs/04-chart-library.md",
+        "tests/proof/look/series-colours.mjs"
       ],
-      "new_files": [
-        "packages/visuals/src/z/parts/drawShares.tsx",
-        "packages/visuals/src/z/parts/drawScatter.tsx",
-        "packages/visuals/src/z/parts/drawTiles.tsx"
-      ],
+      "new_files": ["tests/proof/look/series-colours.mjs"],
       "read": [],
-      "uses": ["tool: typescript"],
+      "uses": ["format: json", "format: css", "format: markdown", "tool: playwright"],
       "acceptance_criteria_gherkin": [
         {
-          "id": "S-CHART-006-1",
-          "given": "the pages of tests/ui/pages.json before and after the change",
-          "when": "the checks of the interface run",
-          "then": "every page passes and no file made here is longer than 500 lines",
+          "id": "S-LOOK-007-1",
+          "given": "the five colours on white",
+          "when": "their contrast is worked out by the formula of WCAG 2.2",
+          "then": "each has at least 3 to 1",
           "examples": [
             {
-              "input": "wc -l of drawOther.tsx and its 3 new parts",
-              "result": "each at most 500; before it was one file"
+              "input": "series-1 to series-5",
+              "result": "5.6, 3.2, 5.6, 3.1, 5.5, rounded to one decimal"
             }
           ]
         },
         {
-          "id": "S-CHART-006-2",
-          "given": "every name that the file hands out today",
-          "when": "another file asks for it at the old address",
-          "then": "it gets the same thing",
+          "id": "S-LOOK-007-2",
+          "given": "the lightness (L* of CIELAB) of the five colours",
+          "when": "each is compared with the next one",
+          "then": "they lie at least 15 points apart",
           "examples": [
             {
-              "input": "bun run check, bun run lint, bun run test",
-              "result": "all pass, without a change in any other file"
+              "input": "series-1 to series-5 of tokens.json and of tokens.css",
+              "result": "15.7, 15.9, 16.5, 15.8, rounded to one decimal, the same in both files"
             }
           ]
         }
       ],
       "remove": [],
-      "divide": ["packages/visuals/src/z/drawOther.tsx"],
-      "started_by": ["packages/visuals/src/z/drawOther.tsx"]
-    },
-    {
-      "ticket_id": "CHART-007",
-      "title": "Divide drawTime.tsx",
-      "release": 2,
-      "objective": "packages/visuals/src/z/drawTime.tsx has more than 500 lines (MNT-01). It is divided: axes, points and bands into timeFrame.tsx, contributions into drawContributions.tsx; lines, columns and small panels stay. The old file keeps its address and hands out the same names as before, so that no other file changes. Nothing a reader sees changes.",
-      "module": "Charts",
-      "feature": "One library of charts",
-      "requirements": ["MNT-01"],
-      "depends_on": [],
-      "target_files": [
-        "packages/visuals/src/z/drawTime.tsx",
-        "packages/visuals/src/z/parts/timeFrame.tsx",
-        "packages/visuals/src/z/parts/drawContributions.tsx"
-      ],
-      "new_files": ["packages/visuals/src/z/parts/timeFrame.tsx", "packages/visuals/src/z/parts/drawContributions.tsx"],
-      "read": [],
-      "uses": ["tool: typescript"],
-      "acceptance_criteria_gherkin": [
-        {
-          "id": "S-CHART-007-1",
-          "given": "the pages of tests/ui/pages.json before and after the change",
-          "when": "the checks of the interface run",
-          "then": "every page passes and no file made here is longer than 500 lines",
-          "examples": [
-            {
-              "input": "wc -l of drawTime.tsx and its 2 new parts",
-              "result": "each at most 500; before it was one file"
-            }
-          ]
-        },
-        {
-          "id": "S-CHART-007-2",
-          "given": "every name that the file hands out today",
-          "when": "another file asks for it at the old address",
-          "then": "it gets the same thing",
-          "examples": [
-            {
-              "input": "bun run check, bun run lint, bun run test",
-              "result": "all pass, without a change in any other file"
-            }
-          ]
-        }
-      ],
-      "remove": [],
-      "divide": ["packages/visuals/src/z/drawTime.tsx"],
-      "started_by": ["packages/visuals/src/z/drawTime.tsx"]
-    },
-    {
-      "ticket_id": "CHART-008",
-      "title": "Divide drawBars.tsx",
-      "release": 2,
-      "objective": "packages/visuals/src/z/drawBars.tsx has more than 500 lines (MNT-01). It is divided: dumbbell, slope, diverging, bullet and waterfall into drawCompare.tsx; ranked and grouped bars stay. The old file keeps its address and hands out the same names as before, so that no other file changes. Nothing a reader sees changes.",
-      "module": "Charts",
-      "feature": "One library of charts",
-      "requirements": ["MNT-01"],
-      "depends_on": [],
-      "target_files": ["packages/visuals/src/z/drawBars.tsx", "packages/visuals/src/z/parts/drawCompare.tsx"],
-      "new_files": ["packages/visuals/src/z/parts/drawCompare.tsx"],
-      "read": [],
-      "uses": ["tool: typescript"],
-      "acceptance_criteria_gherkin": [
-        {
-          "id": "S-CHART-008-1",
-          "given": "the pages of tests/ui/pages.json before and after the change",
-          "when": "the checks of the interface run",
-          "then": "every page passes and no file made here is longer than 500 lines",
-          "examples": [
-            {
-              "input": "wc -l of drawBars.tsx and its 1 new parts",
-              "result": "each at most 500; before it was one file"
-            }
-          ]
-        },
-        {
-          "id": "S-CHART-008-2",
-          "given": "every name that the file hands out today",
-          "when": "another file asks for it at the old address",
-          "then": "it gets the same thing",
-          "examples": [
-            {
-              "input": "bun run check, bun run lint, bun run test",
-              "result": "all pass, without a change in any other file"
-            }
-          ]
-        }
-      ],
-      "remove": [],
-      "divide": ["packages/visuals/src/z/drawBars.tsx"],
-      "started_by": ["packages/visuals/src/z/drawBars.tsx"]
-    },
-    {
-      "ticket_id": "CHART-009",
-      "title": "Divide table.tsx",
-      "release": 2,
-      "objective": "packages/visuals/src/z/table.tsx has more than 500 lines (MNT-01). It is divided: the rows of each kind of chart into tableRows.ts, the legend into legend.tsx; toTable stays. The old file keeps its address and hands out the same names as before, so that no other file changes. Nothing a reader sees changes.",
-      "module": "Charts",
-      "feature": "One library of charts",
-      "requirements": ["MNT-01"],
-      "depends_on": [],
-      "target_files": [
-        "packages/visuals/src/z/table.tsx",
-        "packages/visuals/src/z/parts/tableRows.ts",
-        "packages/visuals/src/z/parts/legend.tsx"
-      ],
-      "new_files": ["packages/visuals/src/z/parts/tableRows.ts", "packages/visuals/src/z/parts/legend.tsx"],
-      "read": [],
-      "uses": ["tool: typescript"],
-      "acceptance_criteria_gherkin": [
-        {
-          "id": "S-CHART-009-1",
-          "given": "the pages of tests/ui/pages.json before and after the change",
-          "when": "the checks of the interface run",
-          "then": "every page passes and no file made here is longer than 500 lines",
-          "examples": [
-            {
-              "input": "wc -l of table.tsx and its 2 new parts",
-              "result": "each at most 500; before it was one file"
-            }
-          ]
-        },
-        {
-          "id": "S-CHART-009-2",
-          "given": "every name that the file hands out today",
-          "when": "another file asks for it at the old address",
-          "then": "it gets the same thing",
-          "examples": [
-            {
-              "input": "bun run check, bun run lint, bun run test",
-              "result": "all pass, without a change in any other file"
-            }
-          ]
-        }
-      ],
-      "remove": [],
-      "divide": ["packages/visuals/src/z/table.tsx"],
-      "started_by": ["packages/visuals/src/z/table.tsx"]
-    },
-    {
-      "ticket_id": "CHART-010",
-      "title": "Divide library.ts",
-      "release": 2,
-      "objective": "packages/visuals/src/z/library.ts has more than 500 lines (MNT-01). It is divided: the descriptions of charts over time into libraryTime.ts, of comparisons into libraryCompare.ts, of all others into libraryOther.ts; types, groups and the functions stay. The old file keeps its address and hands out the same names as before, so that no other file changes. Nothing a reader sees changes.",
-      "module": "Charts",
-      "feature": "One library of charts",
-      "requirements": ["MNT-01"],
-      "depends_on": [],
-      "target_files": [
-        "packages/visuals/src/z/library.ts",
-        "packages/visuals/src/z/parts/libraryTime.ts",
-        "packages/visuals/src/z/parts/libraryCompare.ts",
-        "packages/visuals/src/z/parts/libraryOther.ts"
-      ],
-      "new_files": [
-        "packages/visuals/src/z/parts/libraryTime.ts",
-        "packages/visuals/src/z/parts/libraryCompare.ts",
-        "packages/visuals/src/z/parts/libraryOther.ts"
-      ],
-      "read": [],
-      "uses": ["tool: typescript"],
-      "acceptance_criteria_gherkin": [
-        {
-          "id": "S-CHART-010-1",
-          "given": "the pages of tests/ui/pages.json before and after the change",
-          "when": "the checks of the interface run",
-          "then": "every page passes and no file made here is longer than 500 lines",
-          "examples": [
-            {
-              "input": "wc -l of library.ts and its 3 new parts",
-              "result": "each at most 500; before it was one file"
-            }
-          ]
-        },
-        {
-          "id": "S-CHART-010-2",
-          "given": "every name that the file hands out today",
-          "when": "another file asks for it at the old address",
-          "then": "it gets the same thing",
-          "examples": [
-            {
-              "input": "bun run check, bun run lint, bun run test",
-              "result": "all pass, without a change in any other file"
-            }
-          ]
-        }
-      ],
-      "remove": [],
-      "divide": ["packages/visuals/src/z/library.ts"],
-      "started_by": ["packages/visuals/src/z/library.ts"]
+      "divide": [],
+      "started_by": []
     },
     {
       "ticket_id": "CHART-011",
       "title": "Every chart fits 360 pixels and can be read",
       "release": 2,
-      "objective": "A proof draws the sample of each of the 48 kinds at 360, 768 and 1440 pixels and asks: nothing is cut off, no text under 11 pixels, no two labels over each other, marks with at least 3 to 1 against the ground, neighbouring series at least 15 points of lightness apart or with another shape. packages/visuals/src/z/scene.tsx shortens and leaves out labels by one rule for all kinds; packages/visuals/src/z/zchart.css sets the least size of letters.",
+      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (bun.lock follows from it), and the proof shows that it works in the portal. In the library one rule for all kinds shortens and leaves out labels, no text is smaller than 11 pixels, and neighbouring lines differ by their dashes or by the shape of their points too. The colours are those of LOOK-007. The proof draws the sample of each of the 48 kinds at 360, 768 and 1440 pixels and asks: nothing is cut off, no text under 11 pixels, no two labels over each other, marks with at least 3 to 1 against the ground, neighbouring series at least 15 points of lightness apart.",
       "module": "Charts",
       "feature": "Readable everywhere",
       "requirements": ["CHA-02"],
-      "depends_on": ["CHART-006", "CHART-007", "CHART-008", "CHECK-001"],
-      "target_files": ["packages/visuals/src/z/scene.tsx", "packages/visuals/src/z/zchart.css", "tests/proof/charts/readable.mjs"],
+      "depends_on": ["LOOK-007", "CHECK-001"],
+      "target_files": ["packages/visuals/package.json", "tests/proof/charts/readable.mjs"],
       "new_files": ["tests/proof/charts/readable.mjs"],
-      "read": ["packages/visuals/src/z/scale.ts", "packages/visuals/src/z/types.ts"],
-      "uses": ["tool: typescript", "tool: playwright", "format: css"],
+      "read": ["packages/visuals/src/samples.ts"],
+      "uses": ["tool: typescript", "tool: bun", "tool: playwright"],
       "acceptance_criteria_gherkin": [
         {
           "id": "S-CHART-011-1",
@@ -6732,20 +6476,15 @@
       "ticket_id": "CHART-012",
       "title": "A chart takes the colours of its page",
       "release": 2,
-      "objective": "ZChart gives colours by the order of the series when no role is set. It gets the field colours (from id to colour), and the legend and the table follow it. Without the field all stays as it is.",
+      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (bun.lock follows from it), and the proof shows that it works in the portal. The library gives colours by the order of the series when no role is set. It gets the field colours (from id to colour), and the legend and the table follow it. Without the field all stays as it is.",
       "module": "Charts",
       "feature": "Readable everywhere",
       "requirements": ["CHA-02"],
-      "depends_on": ["CHART-009", "CHECK-001"],
-      "target_files": [
-        "packages/visuals/src/z/ZChart.tsx",
-        "packages/visuals/src/z/types.ts",
-        "packages/visuals/src/z/parts/legend.tsx",
-        "tests/proof/charts/page-colours.mjs"
-      ],
+      "depends_on": ["CHECK-001"],
+      "target_files": ["packages/visuals/package.json", "tests/proof/charts/page-colours.mjs"],
       "new_files": ["tests/proof/charts/page-colours.mjs"],
-      "read": ["packages/visuals/src/z/scene.tsx"],
-      "uses": ["tool: typescript", "tool: playwright"],
+      "read": ["packages/visuals/src/index.tsx"],
+      "uses": ["tool: typescript", "tool: bun", "tool: playwright"],
       "acceptance_criteria_gherkin": [
         {
           "id": "S-CHART-012-1",
@@ -10501,25 +10240,25 @@
       "ticket_id": "CHART-014",
       "title": "Borders of the counties, one file for each voivodeship",
       "release": 4,
-      "objective": "packages/visuals/src/maps/make-borders.ts takes the borders of counties from the state register of borders (PRG, geoportal.gov.pl), makes them simple and writes one file for each voivodeship into packages/visuals/src/maps/borders. First its terms are read: they and the way to name the source go into packages/visuals/src/maps/SOURCE.md; when they do not allow this use the issue ends there with that result, and CHART-015 does not start. All 16 files together have at most 400 KB, each at most 40 KB; neighbours share their line without a gap.",
+      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (bun.lock follows from it), and the proof shows that it works in the portal. A program there takes the borders of counties from the state register of borders (PRG, geoportal.gov.pl), makes them simple and writes one map for each voivodeship, in the same box as the map of Poland, so that all 16 fit together. Each is an entry of its own in the package. First its terms are read: they and the way to name the source stand in the first lines of every file; when they do not allow this use the issue ends there with that result, and CHART-015 does not start. All 16 files together have at most 400 KB, each at most 40 KB; neighbours share their line without a gap.",
       "module": "Charts",
       "feature": "Maps",
       "requirements": ["CHA-09"],
-      "depends_on": [],
-      "target_files": ["packages/visuals/src/maps/make-borders.ts", "packages/visuals/src/maps/SOURCE.md"],
-      "new_files": ["packages/visuals/src/maps/make-borders.ts", "packages/visuals/src/maps/SOURCE.md"],
-      "read": ["packages/visuals/src/z/polandMap.ts"],
-      "uses": ["tool: typescript", "format: markdown", "tool: bun", "format: json"],
+      "depends_on": ["CHECK-001"],
+      "target_files": ["packages/visuals/package.json", "tests/proof/charts/borders.mjs"],
+      "new_files": ["tests/proof/charts/borders.mjs"],
+      "read": [],
+      "uses": ["tool: typescript", "tool: bun"],
       "acceptance_criteria_gherkin": [
         {
           "id": "S-CHART-014-1",
-          "given": "the register of borders",
-          "when": "the program runs",
-          "then": "16 files with 380 counties are written",
+          "given": "the package of the library at the named commit",
+          "when": "its maps of counties are read",
+          "then": "16 maps with 380 counties are there, each with its source",
           "examples": [
             {
               "input": "380 counties",
-              "result": "16 files, at most 400 KB together"
+              "result": "16 files, at most 400 KB together, each at most 40 KB, \"PRG\" in the first lines of each"
             }
           ]
         },
@@ -10534,41 +10273,24 @@
               "result": "0 gaps, 0 overlaps"
             }
           ]
-        },
-        {
-          "id": "S-CHART-014-3",
-          "given": "the program runs twice",
-          "when": "both results are compared",
-          "then": "they are equal",
-          "examples": [
-            {
-              "input": "same version of the register",
-              "result": "equal files"
-            }
-          ]
         }
       ],
       "remove": [],
       "divide": [],
-      "started_by": ["by hand: bun packages/visuals/src/maps/make-borders.ts, when the borders change"]
+      "started_by": []
     },
     {
       "ticket_id": "CHART-015",
       "title": "A map of counties",
       "release": 4,
-      "objective": "packages/visuals/src/maps/countyMap.tsx draws the counties of one voivodeship or of the whole country and loads only the files it needs. Classes, circles for totals, empty areas and table are those of the map of voivodeships; the keyboard goes from county to neighbour.",
+      "objective": "packages/visuals/src/maps/countyMap.tsx has the part CountyMap, which draws the counties of one voivodeship or of the whole country. It loads only the maps of CHART-014 it needs, each by an import of its own, joins their regions into one map and hands it to ZChart as the field map; the type comes from mapType (CHART-002). Classes, circles for totals, empty areas, table and the keyboard from county to neighbour are those of the chart library, and labels without room are left out by the rule of CHART-011. packages/visuals/src/index.tsx hands CountyMap out.",
       "module": "Charts",
       "feature": "Maps",
       "requirements": ["CHA-09"],
-      "depends_on": ["CHART-014", "CHECK-001", "CHART-001", "CHART-002"],
-      "target_files": [
-        "packages/visuals/src/z/ZChart.tsx",
-        "packages/visuals/src/z/types.ts",
-        "packages/visuals/src/maps/countyMap.tsx",
-        "tests/proof/charts/counties.mjs"
-      ],
+      "depends_on": ["CHART-014", "CHECK-001", "CHART-002", "CHART-011"],
+      "target_files": ["packages/visuals/src/index.tsx", "packages/visuals/src/maps/countyMap.tsx", "tests/proof/charts/counties.mjs"],
       "new_files": ["packages/visuals/src/maps/countyMap.tsx", "tests/proof/charts/counties.mjs"],
-      "read": ["packages/visuals/src/z/parts/drawMap.tsx", "packages/visuals/src/maps/mapKind.ts"],
+      "read": ["packages/visuals/src/maps/mapKind.ts", "packages/visuals/package.json"],
       "uses": ["tool: typescript", "tool: playwright", "package: react"],
       "acceptance_criteria_gherkin": [
         {
@@ -10598,26 +10320,21 @@
       ],
       "remove": [],
       "divide": [],
-      "started_by": ["packages/visuals/src/z/ZChart.tsx"]
+      "started_by": ["packages/visuals/src/index.tsx"]
     },
     {
       "ticket_id": "CHART-016",
       "title": "A mark offers to go one level down",
       "release": 4,
-      "objective": "ZChart gets the field down: for a mark a list of possible steps {label, go}. Click, touch and Enter on such a mark open a small menu: \"By quarter\", \"By voivodeship\", \"By age\". A chart whose page gives no steps is as before. The step back is drawn by the page.",
+      "objective": "It is built in the chart library of the lab (folder charts of rutkala-lab/spec-engine-template), not here. This issue names the commit of the first version that has it in packages/visuals/package.json (bun.lock follows from it), and the proof shows that it works in the portal. The chart gets the field down: for a mark a list of possible steps {label, go}. Click, touch and Enter on such a mark open a small menu: \"By quarter\", \"By voivodeship\", \"By age\". A chart whose page gives no steps is as before. The step back is drawn by the page.",
       "module": "Charts",
       "feature": "One level down",
       "requirements": ["CHA-10"],
-      "depends_on": ["CHART-015", "CHECK-001"],
-      "target_files": [
-        "packages/visuals/src/z/ZChart.tsx",
-        "packages/visuals/src/z/types.ts",
-        "packages/visuals/src/z/zchart.css",
-        "tests/proof/charts/one-level-down.mjs"
-      ],
+      "depends_on": ["CHECK-001"],
+      "target_files": ["packages/visuals/package.json", "tests/proof/charts/one-level-down.mjs"],
       "new_files": ["tests/proof/charts/one-level-down.mjs"],
-      "read": ["packages/visuals/src/z/scene.tsx"],
-      "uses": ["tool: typescript", "tool: playwright", "format: css", "package: react"],
+      "read": ["packages/visuals/src/index.tsx"],
+      "uses": ["tool: typescript", "tool: bun", "tool: playwright"],
       "acceptance_criteria_gherkin": [
         {
           "id": "S-CHART-016-1",
@@ -12721,7 +12438,7 @@
       "ticket_id": "ACCESS-015",
       "title": "A script writes the list of licences",
       "release": 6,
-      "objective": "ops/access/licences.ts writes apps/portal/public/licences.txt, which the portal gives out at /licences.txt. It starts with apps/portal/package.json, follows the field dependencies of every package, the packages of this repository included, through node_modules, and lists each package of others once, in the order of the alphabet: name, version, licence, and the text of its licence file when it has one (a file whose name begins with \"licen\", \"ofl\" or \"notice\", in any case). Only the field dependencies is followed, never devDependencies; everything it leads to is listed, also packages that hold only types, such as @types/node, which pptxgenjs names there. ops/access/licences.yaml holds two things that no package states: allowed, the licences that may be used (MIT, ISC, OFL-1.1, Zlib, BSD-2-Clause, BSD-3-Clause, Apache-2.0, 0BSD, CC0-1.0), and others, parts that are not packages, each with name, where it came from and its terms. There are two: the outlines of the voivodeships in packages/visuals/src/z/polandMap.ts, whose first lines name the source, and the borders of the counties, whose source and terms CHART-014 has written into packages/visuals/src/maps/SOURCE.md. Both go into the list as they stand there. \"A OR B\" is allowed when one of them is, \"A AND B\" when both are. The option --check writes nothing, compares the file with what it would write, and ends with code 1 when they differ or when a licence is missing or not allowed; each fault names the package. It is run by hand after a package was changed; CHECK-032 calls it in the check.",
+      "objective": "ops/access/licences.ts writes apps/portal/public/licences.txt, which the portal gives out at /licences.txt. It starts with apps/portal/package.json, follows the field dependencies of every package, the packages of this repository and the package of the lab (@rutkala-lab/parts, by the same owner) included, through node_modules, and lists each package of others once (our own, the one of the lab included, are followed and not listed), in the order of the alphabet: name, version, licence, and the text of its licence file when it has one (a file whose name begins with \"licen\", \"ofl\" or \"notice\", in any case). Only the field dependencies is followed, never devDependencies; everything it leads to is listed, also packages that hold only types, such as @types/node, which pptxgenjs names there. ops/access/licences.yaml holds two things that no package states: allowed, the licences that may be used (MIT, ISC, OFL-1.1, Zlib, BSD-2-Clause, BSD-3-Clause, Apache-2.0, 0BSD, CC0-1.0), and others, parts that are not packages, each with name, where it came from and its terms. There are two: the outlines of the voivodeships (charts/src/maps/poland.ts in the package of the lab) and the borders of the counties (CHART-014). The first lines of their files name source and terms, and both go into the list as they stand there. \"A OR B\" is allowed when one of them is, \"A AND B\" when both are. The option --check writes nothing, compares the file with what it would write, and ends with code 1 when they differ or when a licence is missing or not allowed; each fault names the package. It is run by hand after a package was changed; CHECK-032 calls it in the check.",
       "module": "Access and security",
       "feature": "Safe parts of others",
       "requirements": ["ACC-12"],
@@ -12733,8 +12450,7 @@
         "packages/visuals/package.json",
         "packages/semantic/package.json",
         "packages/stats/package.json",
-        "packages/design-template/package.json",
-        "packages/visuals/src/maps/SOURCE.md"
+        "packages/design-template/package.json"
       ],
       "uses": ["tool: typescript", "tool: bun", "package: yaml", "format: yaml"],
       "acceptance_criteria_gherkin": [
@@ -13180,7 +12896,7 @@
         "apps/portal/src/tpl/dashboard/parts/Chosen.tsx",
         "tests/proof/dashboards/everywhere-area.mjs"
       ],
-      "read": ["apps/portal/src/tpl/dashboard/state.ts", "packages/visuals/src/z/types.ts"],
+      "read": ["apps/portal/src/tpl/dashboard/state.ts", "packages/visuals/src/index.tsx"],
       "uses": ["tool: typescript", "tool: playwright", "package: react"],
       "acceptance_criteria_gherkin": [
         {

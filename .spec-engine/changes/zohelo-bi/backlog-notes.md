@@ -196,3 +196,7 @@ On 28 December 2026 an AI session that did not write them read the 17 new issues
   Answer: Everything under dependencies is listed, these two included.
 - CATAL-011 | "\"Labour & income: Employment and unemployment\" or the title of that page in the file" | R-05: the page is called "Employment & unemployment".
   Answer: Corrected, without "or".
+
+## Corrections of 29 December 2026: the shared chart library
+
+The charts are drawn by the chart library of the lab (ADR-20). CHART-001 and CHART-006 to 010 divided files that now stand there, divided already; they are taken out. CHART-002, 003 and 015 stay here in a smaller form, because the library draws circles and any map already. CHART-005, 011, 012, 014 and 016 are built in the lab, and the issue here raises the commit and proves it. LOOK-007 is new: the five colours of series did not meet CHA-02. Paths and names were corrected in ACCESS-015, CHECK-003, CHECK-006, DASH-008, DASH-033, EXPLOR-008 and LOOK-002. Checked by script only.

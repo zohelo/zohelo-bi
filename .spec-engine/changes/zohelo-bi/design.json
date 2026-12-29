@@ -121,7 +121,6 @@
         "apps/portal/src/tpl/ui/look",
         "docs/design-template.md",
         "ops/a11y.config.mjs",
-        "ops/a11y.mjs",
         "packages/design-template",
         "tests/proof/look",
         "tests/screen-reader"
@@ -523,6 +522,7 @@
       "@zohelo/semantic",
       "@zohelo/stats",
       "@zohelo/visuals",
+      "@rutkala-lab/parts",
       "aws4fetch",
       "pptxgenjs",
       "yaml",
@@ -558,7 +558,6 @@
     "apps/portal/public/licences.txt",
     "tests/proof/pictures",
     "packages/semantic/fixtures/v2/catalog.json",
-    "packages/semantic/fixtures/v2/status.json",
-    "packages/visuals/src/maps/borders"
+    "packages/semantic/fixtures/v2/status.json"
   ]
 }
