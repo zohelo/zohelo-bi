@@ -1,6 +1,22 @@
 {
   "known": [
     {
+      "page": "/?lang=en",
+      "width": 1440,
+      "rule": "focus-not-obscured",
+      "impact": "serious",
+      "bug": "zohelo-bi#688",
+      "targets": ["footer"]
+    },
+    {
+      "page": "/?lang=en",
+      "width": 390,
+      "rule": "focus-not-obscured",
+      "impact": "serious",
+      "bug": "zohelo-bi#688",
+      "targets": ["footer"]
+    },
+    {
       "page": "/?lang=pl",
       "width": 1440,
       "rule": "focus-not-obscured",
@@ -17,83 +33,15 @@
       "targets": ["footer"]
     },
     {
-      "page": "/d?lang=pl",
-      "width": 1440,
-      "rule": "focus-not-obscured",
-      "impact": "serious",
-      "bug": "zohelo-bi#688",
-      "targets": ["footer"]
-    },
-    {
-      "page": "/d?lang=pl",
-      "width": 390,
-      "rule": "focus-not-obscured",
-      "impact": "serious",
-      "bug": "zohelo-bi#688",
-      "targets": ["footer"]
-    },
-    {
-      "page": "/d/poland?lang=pl",
-      "width": 1440,
-      "rule": "focus-not-obscured",
-      "impact": "serious",
-      "bug": "zohelo-bi#688",
-      "targets": ["footer"]
-    },
-    {
-      "page": "/d/poland?lang=pl",
-      "width": 390,
-      "rule": "focus-not-obscured",
-      "impact": "serious",
-      "bug": "zohelo-bi#688",
-      "targets": ["footer"]
-    },
-    {
-      "page": "/d/poland?lang=pl",
+      "page": "/?lang=pl",
       "width": 320,
       "rule": "reflow",
       "impact": "serious",
       "bug": "zohelo-bi#689",
-      "targets": ["section[aria-labelledby=\"_r_n_\"] > .zt-card__head > .t-card__tools"]
+      "targets": [".k-card--neutral.k-card.zt-card:nth-child(n) > .k-card__top > .t-fav.zt-btn--icon[title=\"Dodaj do ulubionych\"]"]
     },
     {
-      "page": "/d/labour?lang=pl",
-      "width": 390,
-      "rule": "focus-not-obscured",
-      "impact": "serious",
-      "bug": "zohelo-bi#688",
-      "targets": ["footer"]
-    },
-    {
-      "page": "/d/labour?lang=pl",
-      "width": 320,
-      "rule": "reflow",
-      "impact": "serious",
-      "bug": "zohelo-bi#689",
-      "targets": [
-        ".t-span-12 > .zt-card__head > .t-card__tools",
-        ".t-span-8 > .zt-card__head > .t-card__tools",
-        "section[aria-labelledby=\"_r_n_\"] > .zt-card__head > .t-card__tools"
-      ]
-    },
-    {
-      "page": "/explore?lang=pl",
-      "width": 390,
-      "rule": "focus-not-obscured",
-      "impact": "serious",
-      "bug": "zohelo-bi#688",
-      "targets": ["footer"]
-    },
-    {
-      "page": "/catalogue?lang=pl",
-      "width": 1440,
-      "rule": "focus-not-obscured",
-      "impact": "serious",
-      "bug": "zohelo-bi#688",
-      "targets": ["footer"]
-    },
-    {
-      "page": "/catalogue?lang=pl",
+      "page": "/analizy?lang=en",
       "width": 390,
       "rule": "focus-not-obscured",
       "impact": "serious",
@@ -109,7 +57,7 @@
       "targets": ["footer"]
     },
     {
-      "page": "/?lang=en",
+      "page": "/catalogue?lang=en",
       "width": 1440,
       "rule": "focus-not-obscured",
       "impact": "serious",
@@ -117,7 +65,7 @@
       "targets": ["footer"]
     },
     {
-      "page": "/?lang=en",
+      "page": "/catalogue?lang=en",
       "width": 390,
       "rule": "focus-not-obscured",
       "impact": "serious",
@@ -125,7 +73,7 @@
       "targets": ["footer"]
     },
     {
-      "page": "/d?lang=en",
+      "page": "/catalogue?lang=pl",
       "width": 1440,
       "rule": "focus-not-obscured",
       "impact": "serious",
@@ -133,36 +81,12 @@
       "targets": ["footer"]
     },
     {
-      "page": "/d?lang=en",
+      "page": "/catalogue?lang=pl",
       "width": 390,
       "rule": "focus-not-obscured",
       "impact": "serious",
       "bug": "zohelo-bi#688",
       "targets": ["footer"]
-    },
-    {
-      "page": "/d/poland?lang=en",
-      "width": 1440,
-      "rule": "focus-not-obscured",
-      "impact": "serious",
-      "bug": "zohelo-bi#688",
-      "targets": ["footer"]
-    },
-    {
-      "page": "/d/poland?lang=en",
-      "width": 390,
-      "rule": "focus-not-obscured",
-      "impact": "serious",
-      "bug": "zohelo-bi#688",
-      "targets": ["footer"]
-    },
-    {
-      "page": "/d/poland?lang=en",
-      "width": 320,
-      "rule": "reflow",
-      "impact": "serious",
-      "bug": "zohelo-bi#689",
-      "targets": ["section[aria-labelledby=\"_r_n_\"] > .zt-card__head > .t-card__tools"]
     },
     {
       "page": "/d/labour?lang=en",
@@ -185,6 +109,112 @@
       ]
     },
     {
+      "page": "/d/labour?lang=pl",
+      "width": 390,
+      "rule": "focus-not-obscured",
+      "impact": "serious",
+      "bug": "zohelo-bi#688",
+      "targets": ["footer"]
+    },
+    {
+      "page": "/d/labour?lang=pl",
+      "width": 320,
+      "rule": "reflow",
+      "impact": "serious",
+      "bug": "zohelo-bi#689",
+      "targets": [
+        ".t-span-12 > .zt-card__head > .t-card__tools",
+        ".t-span-8 > .zt-card__head > .t-card__tools",
+        "section[aria-labelledby=\"_r_n_\"] > .zt-card__head > .t-card__tools"
+      ]
+    },
+    {
+      "page": "/d/poland?lang=en",
+      "width": 1440,
+      "rule": "focus-not-obscured",
+      "impact": "serious",
+      "bug": "zohelo-bi#688",
+      "targets": ["footer"]
+    },
+    {
+      "page": "/d/poland?lang=en",
+      "width": 390,
+      "rule": "focus-not-obscured",
+      "impact": "serious",
+      "bug": "zohelo-bi#688",
+      "targets": ["footer"]
+    },
+    {
+      "page": "/d/poland?lang=en",
+      "width": 320,
+      "rule": "reflow",
+      "impact": "serious",
+      "bug": "zohelo-bi#689",
+      "targets": [
+        "section[aria-labelledby=\"_r_n_\"] > .zt-card__head > .t-card__tools",
+        "a[href$=\"gdp_per_capita_pps\"] > .zt-kpi__row > .zt-kpi__value"
+      ]
+    },
+    {
+      "page": "/d/poland?lang=pl",
+      "width": 1440,
+      "rule": "focus-not-obscured",
+      "impact": "serious",
+      "bug": "zohelo-bi#688",
+      "targets": ["footer"]
+    },
+    {
+      "page": "/d/poland?lang=pl",
+      "width": 390,
+      "rule": "focus-not-obscured",
+      "impact": "serious",
+      "bug": "zohelo-bi#688",
+      "targets": ["footer"]
+    },
+    {
+      "page": "/d/poland?lang=pl",
+      "width": 320,
+      "rule": "reflow",
+      "impact": "serious",
+      "bug": "zohelo-bi#689",
+      "targets": [
+        "section[aria-labelledby=\"_r_n_\"] > .zt-card__head > .t-card__tools",
+        "a[href$=\"gdp_per_capita_pps\"] > .zt-kpi__row > .zt-kpi__value"
+      ]
+    },
+    {
+      "page": "/d?lang=en",
+      "width": 1440,
+      "rule": "focus-not-obscured",
+      "impact": "serious",
+      "bug": "zohelo-bi#688",
+      "targets": ["footer"]
+    },
+    {
+      "page": "/d?lang=en",
+      "width": 390,
+      "rule": "focus-not-obscured",
+      "impact": "serious",
+      "bug": "zohelo-bi#688",
+      "targets": ["footer"]
+    },
+    {
+      "page": "/d?lang=pl",
+      "width": 1440,
+      "rule": "focus-not-obscured",
+      "impact": "serious",
+      "bug": "zohelo-bi#688",
+      "targets": ["footer"]
+    },
+    {
+      "page": "/d?lang=pl",
+      "width": 390,
+      "rule": "focus-not-obscured",
+      "impact": "serious",
+      "bug": "zohelo-bi#688",
+      "targets": ["footer"]
+    },
+    {
       "page": "/explore?lang=en",
       "width": 390,
       "rule": "focus-not-obscured",
@@ -193,23 +223,7 @@
       "targets": ["footer"]
     },
     {
-      "page": "/catalogue?lang=en",
-      "width": 1440,
-      "rule": "focus-not-obscured",
-      "impact": "serious",
-      "bug": "zohelo-bi#688",
-      "targets": ["footer"]
-    },
-    {
-      "page": "/catalogue?lang=en",
-      "width": 390,
-      "rule": "focus-not-obscured",
-      "impact": "serious",
-      "bug": "zohelo-bi#688",
-      "targets": ["footer"]
-    },
-    {
-      "page": "/analizy?lang=en",
+      "page": "/explore?lang=pl",
       "width": 390,
       "rule": "focus-not-obscured",
       "impact": "serious",
